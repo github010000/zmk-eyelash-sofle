@@ -72,6 +72,17 @@
             ;
     };
 
+    // 오른엄지 한/영 키: 탭 = 한/영(F18) · 홀드 = 오른쪽 Cmd (2026-12-21 왼손 부담 나누기)
+    // 홀드는 LGUI — mbp15 Karabiner 프로필 전체 규칙 「right_command → f18」이 RGUI 를 한/영으로 바꿔 버리기 때문
+    // tap-preferred: 200ms 안에 떼면 다른 키와 겹쳐도 한/영 — 한/영 직후 빠른 타자가 Cmd+글자로 새는 것 방지
+    cmd_han: cmd_han {
+        compatible = "zmk,behavior-hold-tap";
+        #binding-cells = <2>;
+        flavor = "tap-preferred";
+        tapping-term-ms = <200>;
+        bindings = <&kp>, <&kp>;
+    };
+
     combos {
         compatible = "zmk,combos";
         softoff {
@@ -85,16 +96,17 @@
 
         // Layer 0: QWERTY 메인 배열 (중앙 컬럼 ↑↓←→ = 오른쪽 조이스틱)
         //   왼엄지: ④ ENTER(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞) — 엔터 때 엄지 뻗기 → 손목 위 통증(2026-12-21)
-        //   오른엄지(조이스틱에서 바깥으로): SYSTEM · SPACE · BSPC · 한/영(F18) · WIN (대장 지정 2026-12-21)
+        //   오른엄지(조이스틱에서 바깥으로): SYSTEM · SPACE · BSPC · 한/영(탭)/Cmd(홀드) · WIN (대장 지정 2026-12-21)
+        //   오른쪽 Shift = 맨 아래 바깥(그냥 Shift) · 맨 위 오른쪽 = ` (~ 는 Shift+` 또는 SYMBOL+A)
         //   앞으로 지우기(DEL) = SYMBOL(왼엄지⑤) + BSPC 자리
         layer0 {
             display-name = "QWERTY";
             bindings = <
-&kp ESC     &kp N1     &kp N2     &kp N3      &kp N4     &kp N5    &kp UP      &kp N6     &kp N7     &kp N8     &kp N9     &kp N0      &kp BSPC
+&kp ESC     &kp N1     &kp N2     &kp N3      &kp N4     &kp N5    &kp UP      &kp N6     &kp N7     &kp N8     &kp N9     &kp N0      &kp GRAVE
 &kp TAB     &kp Q      &kp W      &kp E       &kp R      &kp T     &kp DOWN    &kp Y      &kp U      &kp I      &kp O      &kp P       &kp BSLH
 &kp LCTRL   &kp A      &kp S      &kp D       &kp F      &kp G     &kp LEFT    &kp H      &kp J      &kp K      &kp L      &kp SEMI    &kp SQT
-&kp LSHFT   &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &mt RSHFT TILDE
-&kp C_MUTE  &kp LCTRL  &kp LGUI   &kp LALT    &kp ENTER  &mo 1     &kp ENTER   &mo 2      &kp SPACE  &kp BSPC   &kp F18    &mo 3
+&kp LSHFT   &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &kp RSHFT
+&kp C_MUTE  &kp LCTRL  &kp LGUI   &kp LALT    &kp ENTER  &mo 1     &kp ENTER   &mo 2      &kp SPACE  &kp BSPC   &cmd_han LGUI F18 &mo 3
             >;
             // Layer 0 롤러: 마우스 스크롤 (기본) — 볼륨은 SYSTEM 홀드로 이동
             sensor-bindings = <&scroll_encoder>;
