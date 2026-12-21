@@ -105,7 +105,7 @@
         //   왼엄지: ① Ctrl · ② Cmd · ③ Shift · ④ ENTER(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞) — 엄지 뻗기·새끼 통증(2026-12-21)
         //   오른엄지(조이스틱에서 바깥으로): BSPC · SPACE · Shift · 한/영(탭)/Cmd(홀드) · Ctrl
         //   SYMBOL 누른 채 오른엄지: BSPC→DEL · SPACE→Opt · 한/영→WIN 레이어 · Ctrl→SYSTEM 레이어
-        //   SYMBOL+Z/X/C = 슬롯 mbp15/imac27/윈도우 · SYMBOL+N/M = 단어 단위 ←/→ (RGB 는 SYSTEM 오른손 윗줄로)
+        //   SYMBOL+Z/X/C = 슬롯 mbp15/imac27/mbp13(12-21 윈도우 → mbp13) · SYMBOL+N/M = 단어 단위 ←/→ (RGB 는 SYSTEM 오른손 윗줄로)
         //   A 왼쪽 = Tab(12-21 · Q 왼쪽 Tab 도 그대로 둠 · Ctrl 은 엄지에) · 새끼 Shift(양쪽 맨 아래 바깥)는 예비로 둠
         //   오른쪽 Shift = 맨 아래 바깥(그냥 Shift) · 맨 위 오른쪽 = ` (~ 는 Shift+` 또는 SYMBOL+A)
         //   앞으로 지우기(DEL) = SYMBOL(왼엄지⑤) + BSPC 자리
@@ -151,7 +151,7 @@
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
-        // Layer 3: WIN — 윈도우 머신(BT 슬롯2) 단축키. SYMBOL(왼엄지⑤) + 오른엄지④ 홀드 → 왼손 자리 배치 (12-21 이전: 오른엄지 맨 바깥 &mo 3)
+        // Layer 3: WIN — 윈도우 단축키(12-21 슬롯2 는 mbp13 으로 넘김 — 윈도우 기기는 Sofle 로 안 씀(대장), 레이어는 남겨 둠). SYMBOL(왼엄지⑤) + 오른엄지④ 홀드 → 왼손 자리 배치 (12-21 이전: 오른엄지 맨 바깥 &mo 3)
         //   (구 오른엄지 ENTER 자리 — 스페이스 착각 조기전송 사고 무해화 겸용)
         //   윗줄 = 가상 데스크톱(W/E/R/T·G), 홈행 = 앱전환·캡처·바탕화면·탐색기, Z=잠금 V=클립보드
         //   오른손 H/L = 이전/다음 탭 (Ctrl+PgUp/PgDn, vim 방향감 — 맥·윈도우 공통)
