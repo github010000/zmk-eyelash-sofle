@@ -17,11 +17,16 @@
     time-to-max-speed-ms = <800>;
     acceleration-exponent = <2>;
 };
-&msc_input_listener { input-processors = <&zip_scroll_scaler 3 1>; };
+// 스크롤(12-21 밤 고침): 롤러 한 칸 = 펌웨어가 「누름 → tap-ms 뒤 뗌」 두 건을 대기열(기본 64칸)에 넣는다.
+//   tap-ms 100 이면 1초에 10칸만 처리 → 빨리 굴리면 대기열이 차고, 넘친 「뗌」은 조용히 버려져
+//   스크롤이 끝없이 이어졌다(12-21 imac27 실측 초당 25회 · 전원 껐다 켜서 해결). 멈춘 뒤 몇 초 더 흐르던 것도 같은 대기열.
+//   → tap-ms 30 · 가속 없음(누르는 동안 일정 속도) · 대기열 256(conf). 양은 아래 두 값으로 맞춘다.
+#define ROLL_SCRL 100   // 롤러 한 칸 속도(초당 단위 · 30ms 동안) — 옛 설정(25 가속·×3)의 한 칸 양에 맞춘 값, 굽고 나서 조정
+#define JOY_SCRL  15    // NAV 레이어 조이스틱 스크롤 속도(초당 단위 · 누르는 동안 계속)
+&msc_input_listener { input-processors = <&zip_scroll_scaler 1 1>; };
 
 &msc {
-    acceleration-exponent = <1>;
-    time-to-max-speed-ms = <100>;
+    time-to-max-speed-ms = <0>;
     delay-ms = <0>;
 };
 
@@ -30,16 +35,16 @@
     scroll_encoder: scroll_encoder {
         compatible = "zmk,behavior-sensor-rotate";
         #sensor-binding-cells = <0>;
-        bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
-        tap-ms = <100>;
+        bindings = <&msc MOVE_Y(-ROLL_SCRL)>, <&msc MOVE_Y(ROLL_SCRL)>;
+        tap-ms = <30>;
     };
 
     // 롤러 가로 스크롤: 세로 스크롤과 같은 방향감 (아래로 굴림 = 오른쪽)
     scroll_h_encoder: scroll_h_encoder {
         compatible = "zmk,behavior-sensor-rotate";
         #sensor-binding-cells = <0>;
-        bindings = <&msc SCRL_RIGHT>, <&msc SCRL_LEFT>;
-        tap-ms = <100>;
+        bindings = <&msc MOVE_X(ROLL_SCRL)>, <&msc MOVE_X(-ROLL_SCRL)>;
+        tap-ms = <30>;
     };
 
     // SYSTEM 레이어 파괴 키 홀드 가드: 1.5초 이상 길게 눌러야 발동, 짧은 탭 = 무동작
@@ -106,7 +111,7 @@
         //   오른엄지(조이스틱에서 바깥으로): BSPC · SPACE · Shift · 한/영(탭)/Cmd(홀드) · Ctrl
         //   SYMBOL 누른 채 오른엄지: BSPC→DEL · SPACE→Opt · 한/영→WIN 레이어 · Ctrl→SYSTEM 레이어
         //   SYMBOL+Z/X/C = 슬롯 mbp15/imac27/mbp13(12-21 윈도우 → mbp13) · SYMBOL+N/M = 단어 단위 ←/→ (RGB 는 SYSTEM 오른손 윗줄로)
-        //   A 왼쪽 = Tab(12-21 · Q 왼쪽 Tab 도 그대로 둠 · Ctrl 은 엄지에) · 새끼 Shift(양쪽 맨 아래 바깥)는 예비로 둠
+        //   A 왼쪽 = Tab(12-21 · Q 왼쪽 Tab 도 그대로 둠 · Ctrl 은 엄지에) · 왼쪽 새끼(맨 아래 바깥) = NAV 레이어 홀드(12-21 밤 · 옛 예비 Shift)
         //   오른쪽 Shift = 맨 아래 바깥(그냥 Shift) · 맨 위 오른쪽 = ` (~ 는 Shift+` 또는 SYMBOL+A)
         //   앞으로 지우기(DEL) = SYMBOL(왼엄지⑤) + BSPC 자리
         layer0 {
@@ -115,7 +120,7 @@
 &kp ESC     &kp N1     &kp N2     &kp N3      &kp N4     &kp N5    &kp UP      &kp N6     &kp N7     &kp N8     &kp N9     &kp N0      &kp GRAVE
 &kp TAB     &kp Q      &kp W      &kp E       &kp R      &kp T     &kp DOWN    &kp Y      &kp U      &kp I      &kp O      &kp P       &kp BSLH
 &kp TAB     &kp A      &kp S      &kp D       &kp F      &kp G     &kp LEFT    &kp H      &kp J      &kp K      &kp L      &kp SEMI    &kp SQT
-&kp LSHFT   &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &kp RSHFT
+&mo 4       &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &kp RSHFT
 &kp C_MUTE  &kp LCTRL  &kp LGUI   &kp LSHFT   &kp ENTER  &mo 1     &kp ENTER   &kp BSPC   &kp SPACE  &kp RSHFT  &cmd_han LGUI F18 &kp LCTRL
             >;
             // Layer 0 롤러: 마우스 스크롤 (기본) — 볼륨은 SYSTEM 홀드로 이동
@@ -168,17 +173,19 @@
             sensor-bindings = <&scroll_h_encoder>;
         };
 
-        // Layer 4: ZMK Studio 확장용 2
+        // Layer 4: NAV — 왼쪽 새끼 홀드(12-21 밤 · 옛 STUDIO2 빈 레이어). 왼손으로 잡고 오른손 조이스틱 = SYMBOL+커서와 같은 자세
+        //   조이스틱 기울임 = 상하좌우 스크롤(손 떼면 멈춤 — 롤러와 달리 「뗌」을 사람이 보냄) · 조이스틱 누름 = 재생/정지
+        //   D/F = 이전/다음 곡(SYMBOL D/F 축소/확대와 같은 −/+ 방향감) · 롤러 = 볼륨
         layer4 {
-            display-name = "STUDIO2";
+            display-name = "NAV";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans      &trans      &trans    &msc MOVE_Y(JOY_SCRL)   &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans      &trans      &trans    &msc MOVE_Y(-JOY_SCRL)  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &kp C_PREV  &kp C_NEXT  &trans    &msc MOVE_X(-JOY_SCRL)  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans      &trans      &trans    &msc MOVE_X(JOY_SCRL)   &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans      &trans      &trans    &kp C_PP                &trans  &trans  &trans  &trans  &trans
             >;
-            sensor-bindings = <&scroll_encoder>;
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
         // Layer 5: ZMK Studio 확장용 3
