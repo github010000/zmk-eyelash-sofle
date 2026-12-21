@@ -132,8 +132,9 @@
 &trans      &bt BT_SEL 0 &bt_away 1 &bt_away 2 &rgb_ug RGB_EFR &rgb_ug RGB_SPI &mmv MOVE_RIGHT &kp LA(LEFT) &kp LA(RIGHT) &kp INSERT &kp F11 &kp F12 &trans
 &kp C_MUTE  &trans     &trans     &trans      &trans     &trans    &mkp LCLK       &kp DEL    &kp LALT   &trans     &mo 3      &mo 2
             >;
-            // Layer 1 롤러: 해제 (기본과 동일한 세로 스크롤 — 가로는 WIN 홀드로 이동)
-            sensor-bindings = <&scroll_encoder>;
+            // Layer 1 롤러: 화면 밝기(12-21) — 볼륨(SYSTEM 롤러)과 같은 방향. F15=밝게 · F14=어둡게
+            //   macOS 는 F14/F15 를 밝기로 받음 · imac27 은 GNOME 단축키 XF86Launch6/5 → /usr/local/bin/imac-bright
+            sensor-bindings = <&inc_dec_kp F15 F14>;
         };
 
         // Layer 2: System & Bluetooth — 파괴 키는 1.5초 홀드 필요(Z·,=reset, C·/=bootloader, .=soft_off), BT_CLR_ALL 제거
