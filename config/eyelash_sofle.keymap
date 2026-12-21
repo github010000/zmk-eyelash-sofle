@@ -10,7 +10,13 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/rgb.h>
 
-&mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
+// 조이스틱 커서(SYMBOL+조이스틱): 켜짐/꺼짐 스위치라 속도는 누른 시간으로만 정해짐.
+// 12-21 미세 조정용으로 완화 — 2배 확대 제거 · 최고속 도달 0.3→0.8초 · 가속 직선→곡선(처음엔 기어가다 뒤로 빨라짐)
+&mmv_input_listener { input-processors = <&zip_xy_scaler 1 1>; };
+&mmv {
+    time-to-max-speed-ms = <800>;
+    acceleration-exponent = <2>;
+};
 &msc_input_listener { input-processors = <&zip_scroll_scaler 3 1>; };
 
 &msc {
