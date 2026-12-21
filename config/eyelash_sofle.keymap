@@ -59,6 +59,19 @@
         bindings = <&soft_off>, <&none>;
     };
 
+    // 슬롯 전환 + mbp15(슬롯 0) 연결 끊기 — ZMK 는 BT_SEL 로 슬롯을 바꿔도 이전 연결을 유지한다.
+    // mbp15 Karabiner 「Sofle 연결 시 내장 키보드 끄기」가 다른 기기로 넘어가도 풀리지 않아서 넣음(2026-12-21).
+    // 손 시험: SYSTEM+2 → 블루투스 메뉴 연결 해제 → 재연결 안 됨·내장 키보드 ✅ / SYSTEM+1 → 자동 재연결 ✅
+    bt_away: bt_away {
+        compatible = "zmk,behavior-macro-one-param";
+        #binding-cells = <1>;
+        bindings
+            = <&macro_param_1to2>
+            , <&bt BT_SEL MACRO_PLACEHOLDER>
+            , <&bt BT_DISC 0>
+            ;
+    };
+
     combos {
         compatible = "zmk,combos";
         softoff {
@@ -102,7 +115,7 @@
         layer2 {
             display-name = "SYSTEM";
             bindings = <
-&kp TILDE  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &mmv MOVE_UP     &trans  &trans  &trans  &trans  &trans  &trans
+&kp TILDE  &bt BT_SEL 0  &bt_away 1    &bt_away 2    &bt_away 3    &bt_away 4      &mmv MOVE_UP     &trans  &trans  &trans  &trans  &trans  &trans
 &trans     &bt BT_CLR    &none          &kp LC(LEFT) &kp LC(RIGHT) &trans          &mmv MOVE_DOWN   &trans  &trans  &trans  &trans  &kp UNDER &kp PLUS
 &trans     &kp TILDE     &out OUT_BLE  &kp LG(D)     &kp LG(LS(D)) &kp LG(LS(W))   &mmv MOVE_LEFT   &trans  &trans  &trans  &trans  &kp LBRC  &kp RBRC
 &kp LG(LA(LEFT)) &rst_hold 0 0 &kp LG(LA(DOWN)) &boot_hold 0 0 &kp LG(LA(UP)) &kp LG(LA(RIGHT)) &mmv MOVE_RIGHT  &trans  &trans  &rst_hold 0 0 &off_hold 0 0 &boot_hold 0 0 &trans
