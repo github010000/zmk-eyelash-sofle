@@ -100,7 +100,7 @@
         //   오른엄지(조이스틱에서 바깥으로): BSPC · SPACE · Shift · 한/영(탭)/Cmd(홀드) · Ctrl
         //   SYMBOL 누른 채 오른엄지: BSPC→DEL · SPACE→Opt · 한/영→WIN 레이어 · Ctrl→SYSTEM 레이어
         //   SYMBOL+Z/X/C = 슬롯 mbp15/imac27/윈도우 · SYMBOL+N/M = 단어 단위 ←/→ (RGB 는 SYSTEM 오른손 윗줄로)
-        //   새끼 자리 Ctrl(A 왼쪽)·Shift(양쪽 맨 아래 바깥)는 예비로 둠
+        //   A 왼쪽 = Tab(12-21 · Q 왼쪽 Tab 도 그대로 둠 · Ctrl 은 엄지에) · 새끼 Shift(양쪽 맨 아래 바깥)는 예비로 둠
         //   오른쪽 Shift = 맨 아래 바깥(그냥 Shift) · 맨 위 오른쪽 = ` (~ 는 Shift+` 또는 SYMBOL+A)
         //   앞으로 지우기(DEL) = SYMBOL(왼엄지⑤) + BSPC 자리
         layer0 {
@@ -108,7 +108,7 @@
             bindings = <
 &kp ESC     &kp N1     &kp N2     &kp N3      &kp N4     &kp N5    &kp UP      &kp N6     &kp N7     &kp N8     &kp N9     &kp N0      &kp GRAVE
 &kp TAB     &kp Q      &kp W      &kp E       &kp R      &kp T     &kp DOWN    &kp Y      &kp U      &kp I      &kp O      &kp P       &kp BSLH
-&kp LCTRL   &kp A      &kp S      &kp D       &kp F      &kp G     &kp LEFT    &kp H      &kp J      &kp K      &kp L      &kp SEMI    &kp SQT
+&kp TAB     &kp A      &kp S      &kp D       &kp F      &kp G     &kp LEFT    &kp H      &kp J      &kp K      &kp L      &kp SEMI    &kp SQT
 &kp LSHFT   &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &kp RSHFT
 &kp C_MUTE  &kp LCTRL  &kp LGUI   &kp LSHFT   &kp ENTER  &mo 1     &kp ENTER   &kp BSPC   &kp SPACE  &kp RSHFT  &cmd_han LGUI F18 &kp LCTRL
             >;
