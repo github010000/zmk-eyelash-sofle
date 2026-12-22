@@ -27,3 +27,24 @@
 
 ![Sofle键位图](keymap-drawer/eyelash_sofle.svg)
 
+
+## 키맵 그림을 내 Mac 에서 그리기 (2026-12-22)
+
+push 하면 GitHub Actions(`draw.yml`)가 `keymap-drawer/eyelash_sofle.svg` 를 다시 그린다. 일부 레이어만 따로 그리거나 push 전에 보고 싶을 때는 이 Mac 에서 직접 그린다.
+
+```sh
+# 도구 설치 — 가상환경(venv)에 keymap-drawer 를 깐다(brew 쓰지 않음). 버전 고정이 필요하다(아래 설명)
+python3 -m venv ~/.local/kd && ~/.local/kd/bin/pip install keymap-drawer "tree-sitter<0.25" "tree-sitter-devicetree<0.15"
+
+# 1) 키맵 → 레이어별 키 배치(yaml). push 전 키맵 수정을 반영할 때만
+~/.local/kd/bin/keymap -c keymap_drawer.config.yaml parse -c 10 -z config/eyelash_sofle.keymap > keymap-drawer/eyelash_sofle.yaml
+
+# 2) 그리기 — 리포 최상위에서
+~/.local/kd/bin/keymap -c keymap_drawer.config.yaml draw keymap-drawer/eyelash_sofle.yaml \
+  -j config/eyelash_sofle.json -s QWERTY SYMBOL SYSTEM > 그림.svg
+```
+
+- **`-j config/eyelash_sofle.json` 을 꼭 넣는다** — 키의 물리 위치. 빼면 키보드 이름(`eyelash_sofle`)으로 ZMK 공식 목록에서 찾는데, 이 키보드는 거기 없어 「physical layout … could not be found」 로 실패한다. `-d boards/arm/eyelash_sofle/eyelash_sofle-layouts.dtsi` 로 줘도 된다(같은 정보).
+- **버전 고정 이유**(12-22 실측 · keymap-drawer 0.21.0): 그냥 깔면 tree-sitter 0.27 이 들어와 parse 와 `-d` 가 `'tree_sitter.Language' object has no attribute 'query'` 로 실패한다. tree-sitter 만 0.24 이하로 내리면 이번엔 `Incompatible Language version 15` — tree-sitter-devicetree 도 0.14 로 내려야 한다. 고정한 뒤 parse 결과가 커밋된 yaml 과 6개 레이어·콤보 모두 같았다(줄 모양만 다름 — `-c 10` 은 줄마다 묶는다).
+- `-s` 뒤에 그릴 레이어 이름(QWERTY · SYMBOL · SYSTEM · WIN · NAV · STUDIO3). 빼면 전부.
+- PNG 가 필요하면 Brave 헤드리스로 svg 를 감싼 html 을 캡처했다(`--headless=new --force-device-scale-factor=2 --window-size=1004,1221 --screenshot=그림.png`). cairosvg 는 libcairo 가 없어 실패.
