@@ -14,7 +14,8 @@ manifest:
    #    revision: main 
     - name: eyelash_sofle
       url: https://github.com/a741725193/zmk-sofle
-      revision: main
+      # main 을 따라가면 원저자 변경이 그대로 들어온다 — 12-22 f877345(FIX-EC11)가 ZMK v0.3.0 과 안 맞아 왼쪽 빌드 실패 → 12-21 까지 잘 굽던 커밋으로 고정
+      revision: 3dbcdbdd75bfedc81fd9977734f20ed7fc0342d4
     - name: zmk
       remote: zmkfirmware
       revision: v0.3.0
