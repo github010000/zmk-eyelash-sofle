@@ -48,11 +48,21 @@ class Binding:
         return self.behavior == "trans"
 
 
+@dataclass(frozen=True)
+class Combo:
+    """콤보 하나 — 함께 누르는 자리(키맵 파일 순서 번호)와 그때의 동작 · 켜지는 레이어."""
+
+    positions: frozenset[int]
+    binding: Binding
+    layers: tuple[str, ...] | None  # None 이면 모든 레이어
+
+
 @dataclass
 class Keymap:
     layers: dict[str, list[Binding]] = field(default_factory=dict)  # 표시 이름 → 칸
     behaviors: dict[str, dict[str, str]] = field(default_factory=dict)  # 이름 → 속성
     sensors: dict[str, list[Binding]] = field(default_factory=dict)  # 레이어 → 롤러
+    combos: list[Combo] = field(default_factory=list)
 
     @classmethod
     def read(cls, path: Path = KEYMAP) -> Keymap:
@@ -61,6 +71,7 @@ class Keymap:
         for _node, name, body, sensor in _LAYER.findall(text):
             keymap.layers[name] = _bindings(body)
             keymap.sensors[name] = _bindings(sensor)
+        keymap.combos = _combos(text)
         for label, body in _NODE.findall(text):
             props = {k: " ".join(v.split()) for k, v in _PROP.findall(body)}
             if "compatible" in props:
@@ -193,6 +204,10 @@ KEYS: dict[str, set[str]] = {
     "=": {"EQUAL"},
     "[": {"LBKT", "LEFT_BRACKET"},
     "]": {"RBKT", "RIGHT_BRACKET"},
+    "_": {"UNDER", "UNDERSCORE"},
+    "+": {"PLUS"},
+    "{": {"LBRC", "LEFT_BRACE"},
+    "}": {"RBRC", "RIGHT_BRACE"},
     "Home": {"HOME"},
     "End": {"END"},
     "PgUp": {"PG_UP", "PAGE_UP"},
@@ -223,7 +238,7 @@ def key_name(code: str) -> str | None:
 
 # 수식키를 씌운 코드의 앞 글자(LA · LG …) → 명세의 수식키 이름
 _WRAP_NAMES = {"C": "Ctrl", "S": "Shift", "A": "Option", "G": "Cmd"}
-_WRAP = re.compile(r"^[LR]([CSAG])\((\w+)\)$")
+_WRAP = re.compile(r"^[LR]([CSAG])\((.+)\)$")
 
 # 키가 아닌 동작 → 명세의 이름
 ACTIONS: dict[tuple[str, str], str] = {
@@ -237,6 +252,19 @@ ACTIONS: dict[tuple[str, str], str] = {
     ("mmv", "MOVE_LEFT"): "커서 왼쪽",
     ("mmv", "MOVE_RIGHT"): "커서 오른쪽",
     ("rgb_ug", "RGB_EFR"): "RGB 효과 뒤로",
+    ("rgb_ug", "RGB_OFF"): "RGB 끄기",
+    ("rgb_ug", "RGB_ON"): "RGB 켜기",
+    ("rgb_ug", "RGB_EFF"): "RGB 효과",
+    ("rgb_ug", "RGB_BRI"): "RGB 밝게",
+    ("rgb_ug", "RGB_BRD"): "RGB 어둡게",
+    ("bt", "BT_CLR"): "지금 슬롯 짝 지우기",
+    ("bt", "BT_CLR_ALL"): "모든 슬롯 짝 지우기",
+    ("out", "OUT_BLE"): "블루투스 출력",
+    ("out", "OUT_USB"): "USB 출력",
+    ("out", "OUT_TOG"): "출력 바꾸기",
+    ("sys_reset", ""): "리셋",
+    ("bootloader", ""): "굽기 모드",
+    ("soft_off", ""): "전원 끄기",
     ("rgb_ug", "RGB_SPI"): "RGB 속도 올리기",
 }
 
@@ -245,13 +273,14 @@ def describe(binding: Binding) -> str | None:
     """바인딩을 명세의 동작 이름으로. 예: `&kp LA(LEFT)` → "Option+←". 모르면 None."""
     if binding.behavior == "kp" and binding.params:
         code = binding.params[0]
-        if m := _WRAP.match(code):
-            inner = key_name(m.group(2))
-            return f"{_WRAP_NAMES[m.group(1)]}+{inner}" if inner else None
-        return key_name(code)
-    if not binding.params:
-        return None
-    return ACTIONS.get((binding.behavior, binding.params[0]))
+        mods: list[str] = []
+        while m := _WRAP.match(code):
+            mods.append(_WRAP_NAMES[m.group(1)])
+            code = m.group(2)
+        inner = key_name(code)
+        return "+".join([*mods, inner]) if inner else None
+    first = binding.params[0] if binding.params else ""
+    return ACTIONS.get((binding.behavior, first)) or ACTIONS.get((binding.behavior, ""))
 
 
 def bt_slot(binding: Binding) -> str | None:
@@ -285,11 +314,47 @@ def _spots() -> dict[str, tuple[int, int]]:
     ]
     spots = {name: (r, c) for r, row in enumerate(rows) for c, name in enumerate(row)}
     spots["롤러 누름"] = (4, 0)
+    for n, nth in enumerate(["첫째", "둘째", "셋째", "넷째", "다섯째"], 1):
+        spots[f"왼엄지 {nth}"] = (4, n)
+        spots[f"오른엄지 {nth}"] = (4, THUMB_ROW - n)
     spots["조이스틱 누름"] = (4, 6)
     return spots
 
 
 SPOTS = _spots()
+
+
+_COMBO = re.compile(r"\w+\s*\{([^{}]*)\}", re.DOTALL)
+
+
+def _block(text: str, start: int) -> str:
+    """start 뒤 첫 `{` 부터 짝이 맞는 `}` 까지의 안쪽."""
+    i = text.index("{", start)
+    depth = 0
+    for j in range(i, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[j], 0)
+        if depth == 0:
+            return text[i + 1 : j]
+    raise ValueError("닫는 } 가 없음")
+
+
+def _combos(text: str) -> list[Combo]:
+    found: list[Combo] = []
+    for m in re.finditer(r"\bcombos\s*\{", text):
+        for body in _COMBO.findall(_block(text, m.start())):
+            props = {k: " ".join(v.split()) for k, v in _PROP.findall(body)}
+            positions = frozenset(
+                int(n) for n in props["key-positions"].strip("<>").split()
+            )
+            layers = props.get("layers")
+            found.append(
+                Combo(
+                    positions,
+                    Binding.parse(props["bindings"].strip("<>")),
+                    tuple(layers.strip("<>").split()) if layers else None,
+                )
+            )
+    return found
 
 
 def _bindings(text: str) -> list[Binding]:

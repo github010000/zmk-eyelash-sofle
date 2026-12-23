@@ -49,10 +49,13 @@
 
     // SYSTEM 레이어 파괴 키 홀드 가드: 1.5초 이상 길게 눌러야 발동, 짧은 탭 = 무동작
     // (레이어 latch 상태에서 오타로 bootloader/reset/off 진입하는 사고 방지 — 2026-07-12)
+    // flavor = tap-preferred(12-24 · bug #7): 기본값 hold-preferred 는 누르는 동안 다른 키가 눌리면 그 순간 「길게」로 쳐서
+    //   1.5초 전에도 동작했다. tap-preferred 는 다른 키가 끼어들어도 판정하지 않고 1500ms 가 지나야 「길게」 — 그 전에 떼면 무동작.
     boot_hold: boot_hold {
         compatible = "zmk,behavior-hold-tap";
         #binding-cells = <2>;
         tapping-term-ms = <1500>;
+        flavor = "tap-preferred";
         bindings = <&bootloader>, <&none>;
     };
 
@@ -60,6 +63,7 @@
         compatible = "zmk,behavior-hold-tap";
         #binding-cells = <2>;
         tapping-term-ms = <1500>;
+        flavor = "tap-preferred";
         bindings = <&sys_reset>, <&none>;
     };
 
@@ -67,6 +71,7 @@
         compatible = "zmk,behavior-hold-tap";
         #binding-cells = <2>;
         tapping-term-ms = <1500>;
+        flavor = "tap-preferred";
         bindings = <&soft_off>, <&none>;
     };
 
