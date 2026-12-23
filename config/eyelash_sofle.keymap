@@ -106,10 +106,10 @@
         compatible = "zmk,keymap";
 
         // Layer 0: QWERTY 메인 배열 (중앙 컬럼 ↑↓←→ = 오른쪽 조이스틱)
-        //   엄지 줄(12-21 거울 대칭 → 12-23 대장: 한/영을 자주 쓰니 안쪽으로 · 왼 Cmd↔Shift 교체 · Shift 는 양쪽 맨 바깥으로, 그 안쪽 Ctrl — 바깥 두 칸 Shift·Ctrl 은 양손 일치)
-        //   왼엄지: ① Shift · ② Ctrl · ③ Cmd · ④ ENTER(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞)
-        //   오른엄지(조이스틱에서 바깥으로): 한/영(탭)/Cmd(홀드) · SPACE · BSPC · Ctrl · Shift
-        //   SYMBOL 누른 채 오른엄지: 한/영→WIN 레이어 · SPACE→Opt · BSPC→DEL · Ctrl→SYSTEM 레이어 (짝이 키를 따라 옮겨감)
+        //   엄지 줄(12-23 대장 · 같은 날 몇 차례 고쳐 정착): 바깥 두 칸은 양손 일치 Ctrl · Shift
+        //   왼엄지(바깥→안): ① Ctrl · ② Shift · ③ Cmd · ④ ENTER(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞)
+        //   오른엄지(조이스틱에서 바깥으로): BSPC · SPACE · 한/영(탭)/Cmd(홀드) · Shift · Ctrl
+        //   SYMBOL 누른 채 오른엄지: BSPC→DEL · SPACE→Opt · 한/영→WIN 레이어 · Ctrl→SYSTEM 레이어 (짝은 키를 따라 옮김)
         //   SYMBOL+Z/X/C = 슬롯 mbp15/imac27/mbp13(12-21 윈도우 → mbp13) · SYMBOL+N/M = 단어 단위 ←/→ (RGB 는 SYSTEM 오른손 윗줄로)
         //   A 왼쪽 = Tab(12-21 · Q 왼쪽 Tab 도 그대로 둠 · Ctrl 은 엄지에) · 왼쪽 새끼(맨 아래 바깥) = NAV 레이어 홀드(12-21 밤 · 옛 예비 Shift)
         //   오른쪽 새끼(맨 아래 바깥) = Alt/Opt(12-22 · 옛 예비 Shift — LALT 로 보냄, 리눅스 RALT 는 AltGr 로 잡힐 수 있어서) · 맨 위 오른쪽 = ` (~ 는 Shift+` 또는 SYMBOL+A)
@@ -121,7 +121,7 @@
 &kp TAB     &kp Q      &kp W      &kp E       &kp R      &kp T     &kp DOWN    &kp Y      &kp U      &kp I      &kp O      &kp P       &kp BSLH
 &kp TAB     &kp A      &kp S      &kp D       &kp F      &kp G     &kp LEFT    &kp H      &kp J      &kp K      &kp L      &kp SEMI    &kp SQT
 &mo 4       &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &kp LALT
-&kp C_MUTE  &kp LSHFT  &kp LCTRL  &kp LGUI    &kp ENTER  &mo 1     &kp ENTER   &cmd_han LGUI F18 &kp SPACE  &kp BSPC   &kp LCTRL  &kp RSHFT
+&kp C_MUTE  &kp LCTRL  &kp LSHFT  &kp LGUI    &kp ENTER  &mo 1     &kp ENTER   &kp BSPC   &kp SPACE  &cmd_han LGUI F18 &kp RSHFT  &kp LCTRL
             >;
             // Layer 0 롤러: 마우스 스크롤 (기본) — 볼륨은 SYSTEM 홀드로 이동
             sensor-bindings = <&scroll_encoder>;
@@ -135,7 +135,7 @@
 &trans      &kp GRAVE  &mkp LCLK  &mkp MCLK   &mkp RCLK  &mkp MB4  &mmv MOVE_DOWN  &kp HOME   &kp PG_DN  &kp PG_UP  &kp END    &kp MINUS   &kp EQUAL
 &kp CAPS    &kp TILDE  &trans     &kp LG(MINUS) &kp LG(EQUAL) &mkp MB5  &mmv MOVE_LEFT  &kp LEFT   &kp DOWN   &kp UP     &kp RIGHT  &kp LBKT    &kp RBKT
 &trans      &bt BT_SEL 0 &bt_away 1 &bt_away 2 &rgb_ug RGB_EFR &rgb_ug RGB_SPI &mmv MOVE_RIGHT &kp LA(LEFT) &kp LA(RIGHT) &kp INSERT &kp F11 &kp F12 &trans
-&kp C_MUTE  &trans     &trans     &trans      &trans     &trans    &mkp LCLK       &mo 3      &kp LALT   &kp DEL    &mo 2      &trans
+&kp C_MUTE  &trans     &trans     &trans      &trans     &trans    &mkp LCLK       &kp DEL    &kp LALT   &mo 3      &trans     &mo 2
             >;
             // Layer 1 롤러: 화면 밝기(12-21) — 볼륨(SYSTEM 롤러)과 같은 방향. F15=밝게 · F14=어둡게
             //   macOS 는 F14/F15 를 밝기로 받음 · imac27 은 GNOME 단축키 XF86Launch6/5 → /usr/local/bin/imac-bright
@@ -156,7 +156,7 @@
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
-        // Layer 3: WIN — 윈도우 단축키(12-21 슬롯2 는 mbp13 으로 넘김 — 윈도우 기기는 Sofle 로 안 씀(대장), 레이어는 남겨 둠). SYMBOL(왼엄지⑤) + 오른엄지① 한/영 자리 홀드(12-23 안쪽으로 옮김) → 왼손 자리 배치 (12-21 이전: 오른엄지 맨 바깥 &mo 3)
+        // Layer 3: WIN — 윈도우 단축키(12-21 슬롯2 는 mbp13 으로 넘김 — 윈도우 기기는 Sofle 로 안 씀(대장), 레이어는 남겨 둠). SYMBOL(왼엄지⑤) + 오른엄지 한/영 자리(조이스틱에서 셋째) 홀드(12-23) → 왼손 자리 배치 (12-21 이전: 오른엄지 맨 바깥 &mo 3)
         //   (구 오른엄지 ENTER 자리 — 스페이스 착각 조기전송 사고 무해화 겸용)
         //   윗줄 = 가상 데스크톱(W/E/R/T·G), 홈행 = 앱전환·캡처·바탕화면·탐색기, Z=잠금 V=클립보드
         //   오른손 H/L = 이전/다음 탭 (Ctrl+PgUp/PgDn, vim 방향감 — 맥·윈도우 공통)
