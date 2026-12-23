@@ -1,7 +1,11 @@
 build/
 zmk/
 modules/
-tools/
+# west 의 tools/ 는 막되 명세 시험 도구(tools/*.py)는 넣는다(2026-12-24 spec-driven 소급)
+/tools/*
+!/tools/*.py
+__pycache__/
+.venv/
 .west/
 .DS_Store
 /sessions/

@@ -1,0 +1,30 @@
+[project]
+name = "zmk-eyelash-sofle"
+version = "0.0.1"
+description = "Eyelash Sofle ZMK 키맵 — 명세 → Gherkin → 키맵 시험"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "black>=26.3.1",
+    "isort>=8.0.1",
+    "pytest>=9.0.3",
+    "pytest-bdd>=8.1.0",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+extend-exclude = "zmk|modules|zephyr"
+
+[tool.isort]
+profile = "black"
+line_length = 88
+skip_glob = ["zmk/*", "modules/*", "zephyr/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# 시나리오 태그(@THB-01-성공-1)를 pytest-bdd 가 마크로 단다 — 등록하지 않은 마크 경고는 끈다
+filterwarnings = ["ignore::pytest.PytestUnknownMarkWarning"]
