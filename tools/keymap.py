@@ -4,6 +4,7 @@
 ZMK 펌웨어가 하므로 여기서는 값(tapping-term-ms · flavor)만 꺼낸다.
 
 자리 번호는 키맵 파일 순서(0부터)다. Eyelash Sofle 은 윗줄 넷이 13칸, 엄지 줄이 12칸이다.
+윗줄 넷(줄 0–3)의 칸 0–5 는 왼손, 6 은 가운데(조이스틱 기울임), 7–12 는 오른손이다.
 엄지 줄 12칸(파일 순서): 왼쪽 롤러 누름 · 왼엄지 맨 바깥 … 맨 안쪽 · 조이스틱 누름 ·
 오른엄지 맨 안쪽 … 맨 바깥.
 """
@@ -18,10 +19,12 @@ KEYMAP = Path(__file__).parent.parent / "config/eyelash_sofle.keymap"
 
 THUMB_ROW = 12  # 엄지 줄 칸 수
 THUMB_SIDE = 5  # 손마다 엄지 키 수
+ROWS, ROW_WIDTH = 4, 13  # 엄지 줄 위 네 줄 · 줄마다 칸 수
 
 _COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.DOTALL)
 _LAYER = re.compile(
-    r"(\w+)\s*\{\s*display-name\s*=\s*\"([^\"]+)\"\s*;\s*bindings\s*=\s*<(.*?)>\s*;",
+    r"(\w+)\s*\{\s*display-name\s*=\s*\"([^\"]+)\"\s*;\s*bindings\s*=\s*<(.*?)>\s*;"
+    r"\s*(?:sensor-bindings\s*=\s*<(.*?)>\s*;)?",
     re.DOTALL,
 )
 _NODE = re.compile(r"(\w+)\s*:\s*\w+\s*\{(.*?)\};", re.DOTALL)
@@ -49,14 +52,15 @@ class Binding:
 class Keymap:
     layers: dict[str, list[Binding]] = field(default_factory=dict)  # 표시 이름 → 칸
     behaviors: dict[str, dict[str, str]] = field(default_factory=dict)  # 이름 → 속성
+    sensors: dict[str, list[Binding]] = field(default_factory=dict)  # 레이어 → 롤러
 
     @classmethod
     def read(cls, path: Path = KEYMAP) -> Keymap:
         text = _COMMENT.sub("", path.read_text())
         keymap = cls()
-        for _node, name, body in _LAYER.findall(text):
-            parts = [p.strip() for p in body.split("&") if p.strip()]
-            keymap.layers[name] = [Binding.parse("&" + p) for p in parts]
+        for _node, name, body, sensor in _LAYER.findall(text):
+            keymap.layers[name] = _bindings(body)
+            keymap.sensors[name] = _bindings(sensor)
         for label, body in _NODE.findall(text):
             props = {k: " ".join(v.split()) for k, v in _PROP.findall(body)}
             if "compatible" in props:
@@ -67,6 +71,36 @@ class Keymap:
     def order(self) -> list[str]:
         """레이어 이름을 번호 순서로."""
         return list(self.layers)
+
+    def at(self, layer: str, row: int, col: int) -> Binding:
+        """줄(0–3 · 4 = 엄지 줄) · 칸(왼쪽부터 0)의 바인딩."""
+        cells = self.layers[layer]
+        if len(cells) != ROWS * ROW_WIDTH + THUMB_ROW:
+            raise ValueError(
+                f"{layer} 칸 수가 {ROWS * ROW_WIDTH + THUMB_ROW} 아님: {len(cells)}"
+            )
+        width = THUMB_ROW if row == ROWS else ROW_WIDTH
+        if not (0 <= row <= ROWS and 0 <= col < width):
+            raise ValueError(f"없는 자리: 줄 {row} · 칸 {col}")
+        return cells[row * ROW_WIDTH + col]
+
+    def roller(self, layer: str) -> list[Binding]:
+        """그 레이어에서 롤러를 돌릴 때 나가는 동작들(두 방향). 롤러가 없으면 빈 목록."""
+        sent: list[Binding] = []
+        for b in self.sensors.get(layer, []):
+            props = self.behaviors.get(b.behavior, {})
+            if props.get("compatible") == '"zmk,behavior-sensor-rotate"':
+                sent += _bindings(
+                    props["bindings"]
+                    .replace(">", " ")
+                    .replace("<", " ")
+                    .replace(",", " ")
+                )
+            elif b.behavior == "inc_dec_kp":  # ZMK 기본 동작: 두 방향 각각 &kp
+                sent += [Binding("kp", (p,)) for p in b.params]
+            else:
+                raise ValueError(f"모르는 롤러 동작: &{b.behavior}")
+        return sent
 
     def thumb(self, layer: str) -> list[Binding]:
         """그 레이어의 엄지 줄 12칸(파일 순서)."""
@@ -112,3 +146,61 @@ class Keymap:
             Binding.parse(f"{tap_b} {tap_p}"),
             props,
         )
+
+
+# 명세의 키 이름 → ZMK 키 코드(왼쪽 · 오른쪽 · 별칭을 모두 같은 키로 본다)
+KEYS: dict[str, set[str]] = {
+    "Ctrl": {"LCTRL", "RCTRL", "LCTL", "RCTL", "LEFT_CONTROL", "RIGHT_CONTROL"},
+    "Shift": {"LSHFT", "RSHFT", "LSHIFT", "RSHIFT", "LEFT_SHIFT", "RIGHT_SHIFT"},
+    "Cmd": {"LGUI", "RGUI", "LCMD", "RCMD", "LWIN", "RWIN", "LEFT_GUI", "RIGHT_GUI"},
+    "Option": {"LALT", "RALT", "LOPT", "ROPT", "LEFT_ALT", "RIGHT_ALT"},
+    "Enter": {"ENTER", "RET", "RETURN"},
+    "Space": {"SPACE", "SPC"},
+    "Backspace": {"BSPC", "BACKSPACE"},
+    "Delete": {"DEL", "DELETE"},
+    "F18": {"F18"},
+    "Esc": {"ESC", "ESCAPE"},
+    "Tab": {"TAB"},
+    "`": {"GRAVE"},
+    "\\": {"BSLH", "BACKSLASH"},
+    ";": {"SEMI", "SEMICOLON"},
+    "'": {"SQT", "APOS", "SINGLE_QUOTE", "APOSTROPHE"},
+    ",": {"COMMA"},
+    ".": {"DOT", "PERIOD"},
+    "/": {"FSLH", "SLASH"},
+    "↑": {"UP", "UP_ARROW"},
+    "↓": {"DOWN", "DOWN_ARROW"},
+    "←": {"LEFT", "LEFT_ARROW"},
+    "→": {"RIGHT", "RIGHT_ARROW"},
+    "음소거": {"C_MUTE", "K_MUTE"},
+    "볼륨": {
+        "C_VOL_UP",
+        "C_VOL_DN",
+        "C_VOLUME_UP",
+        "C_VOLUME_DOWN",
+        "K_VOL_UP",
+        "K_VOL_DN",
+    },
+    **{c: {c} for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+    **{d: {f"N{d}", f"NUMBER_{d}"} for d in "0123456789"},
+}
+MODIFIERS = KEYS["Ctrl"] | KEYS["Shift"] | KEYS["Cmd"] | KEYS["Option"]
+_WRAPPED = re.compile(r"^[LR][CSAG]\(")  # LG(EQUAL) 처럼 수식키를 씌운 코드
+
+
+def key_name(code: str) -> str | None:
+    """ZMK 키 코드를 명세의 키 이름으로. 모르면 None."""
+    return next((name for name, codes in KEYS.items() if code in codes), None)
+
+
+def has_modifier(binding: Binding) -> bool:
+    """수식키를 보내거나 씌운 &kp 바인딩인가."""
+    if binding.behavior != "kp" or not binding.params:
+        return False
+    code = binding.params[0]
+    return code in MODIFIERS or bool(_WRAPPED.match(code))
+
+
+def _bindings(text: str) -> list[Binding]:
+    parts = [p.strip() for p in (text or "").split("&") if p.strip()]
+    return [Binding.parse("&" + p) for p in parts]

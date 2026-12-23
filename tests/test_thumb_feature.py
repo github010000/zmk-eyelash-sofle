@@ -12,31 +12,15 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from tools.keymap import KEYMAP, Binding, Keymap
+from tools.keymap import KEYMAP, Binding, Keymap, key_name
 
 ROOT = Path(__file__).parent.parent
 scenarios(str(ROOT / "features/thumb.feature"))
 
 BASE, SYMBOL = "QWERTY", "SYMBOL"
 NTH = {"첫째": 1, "둘째": 2, "셋째": 3, "넷째": 4, "다섯째": 5}
-# 명세의 키 이름 → ZMK 키 코드(왼쪽 · 오른쪽 · 별칭을 모두 같은 키로 본다)
-KEYS = {
-    "Ctrl": {"LCTRL", "RCTRL", "LCTL", "RCTL", "LEFT_CONTROL", "RIGHT_CONTROL"},
-    "Shift": {"LSHFT", "RSHFT", "LSHIFT", "RSHIFT", "LEFT_SHIFT", "RIGHT_SHIFT"},
-    "Cmd": {"LGUI", "RGUI", "LCMD", "RCMD", "LWIN", "RWIN", "LEFT_GUI", "RIGHT_GUI"},
-    "Option": {"LALT", "RALT", "LOPT", "ROPT", "LEFT_ALT", "RIGHT_ALT"},
-    "Enter": {"ENTER", "RET", "RETURN"},
-    "Space": {"SPACE", "SPC"},
-    "Backspace": {"BSPC", "BACKSPACE"},
-    "Delete": {"DEL", "DELETE"},
-    "F18": {"F18"},
-}
 LAYER_BEHAVIORS = {"mo", "tog", "to", "lt", "sl"}
 EMPTY = {"none", "trans"}  # 아무것도 하지 않는 자리
-
-
-def key_name(code: str) -> str | None:
-    return next((name for name, codes in KEYS.items() if code in codes), None)
 
 
 @dataclass
