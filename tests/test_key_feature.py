@@ -44,7 +44,7 @@ def world() -> World:
     return World(Keymap.read(path))
 
 
-# ── 조건 ──
+# ── Given ──
 
 
 @given("아무 레이어도 누르지 않았다")
@@ -52,7 +52,7 @@ def _no_layer(world: World) -> None:
     world.active = [BASE]
 
 
-# ── 만일 ──
+# ── When ──
 
 
 def _press(world: World, spot: str) -> Binding:
@@ -87,7 +87,7 @@ def _roll_all(world: World) -> None:
     ]
 
 
-# ── 그러면 ──
+# ── Then ──
 
 
 def _filled(world: World) -> Binding:

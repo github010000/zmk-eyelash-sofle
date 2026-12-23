@@ -41,7 +41,7 @@ def world() -> World:
     return World(Keymap.read(path))
 
 
-# ── 조건 ──
+# ── Given ──
 
 
 @given("WIN 을 누르고 있다")
@@ -54,7 +54,12 @@ def _nav(world: World) -> None:
     world.active = [BASE, NAV]
 
 
-# ── 만일 ──
+@given("키맵 파일을 읽었다")
+def _read(world: World) -> None:
+    assert world.keymap.layers, "키맵에서 레이어를 하나도 못 읽음"
+
+
+# ── When ──
 
 
 @when(parsers.re(r'"(?P<spot>[^"]+)" 자리를 누른다$'))
@@ -88,7 +93,7 @@ def _everything(world: World) -> None:
     world.seen = seen
 
 
-# ── 그러면 ──
+# ── Then ──
 
 
 @then(parsers.re(r'"(?P<name>[^"]+)" (?:이|가) 나간다$'))

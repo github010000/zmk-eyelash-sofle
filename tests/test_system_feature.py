@@ -56,7 +56,7 @@ def _position(spot: str) -> int:
     return row * ROW_WIDTH + col
 
 
-# ── 조건 ──
+# ── Given ──
 
 
 @given("SYSTEM 을 누르고 있다")
@@ -64,7 +64,7 @@ def _system(world: World) -> None:
     world.active = [BASE, SYMBOL, SYSTEM]
 
 
-# ── 만일 ──
+# ── When ──
 
 
 @when(parsers.re(r'"(?P<spot>[^"]+)" 자리를 (?:누른다|본다)$'))
@@ -112,7 +112,7 @@ def _everything(world: World) -> None:
     world.seen = seen
 
 
-# ── 그러면 ──
+# ── Then ──
 
 
 @then(parsers.re(r'"(?P<name>[^"]+)" (?:이|가) 나간다$'))

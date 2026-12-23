@@ -36,7 +36,7 @@ def world() -> World:
     return World(Keymap.read(path))
 
 
-# ── 조건 ──
+# ── Given ──
 
 
 @given("SYMBOL 을 누르고 있다")
@@ -44,7 +44,7 @@ def _symbol(world: World) -> None:
     world.active = [BASE, SYMBOL]
 
 
-# ── 만일 ──
+# ── When ──
 
 
 @when(parsers.re(r'"(?P<spot>[^"]+)" 자리를 누른다$'))
@@ -58,7 +58,7 @@ def _roll(world: World) -> None:
     world.rolled = world.keymap.roller(world.active[-1])
 
 
-# ── 그러면 ──
+# ── Then ──
 
 
 @then(parsers.re(r'"(?P<name>[^"]+)" (?:이|가) 나간다$'))

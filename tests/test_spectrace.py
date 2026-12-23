@@ -15,17 +15,23 @@ ROOT = Path(__file__).parent.parent
 LIST = "<!-- 시나리오 목록 -->\n<!-- /시나리오 목록 -->\n"
 INDEX = "# 색인\n\n## 문서 목록\n\n| 파일 | 코드 | 다루는 것 |\n|---|---|---|\n| [01.md](01.md) | `ORD` | 주문 |\n| [90.md](90.md) |  | 판정 모음 |\n"
 RULE = "- **ORD-01 [사고규칙] 우리가 번호를 만든다.** 설명\n"
-FULL = """# language: ko
-기능: 주문
+GWT = "    Given 가\n    When 나\n    Then 다\n"
+FULL = """Feature: 주문
   @ORD-01-성공-1
-  시나리오: 된다
-    조건 가
+  Scenario: 된다
+    Given 가
+    When 나
+    Then 다
   @ORD-01-경계-1
-  시나리오: 선 위
-    조건 가
+  Scenario: 선 위
+    Given 가
+    When 나
+    Then 다
   @ORD-01-실패-1
-  시나리오: 안 된다
-    조건 가
+  Scenario: 안 된다
+    Given 가
+    When 나
+    Then 다
 """
 
 
@@ -79,12 +85,12 @@ def test_이유가_비었으면_잡는다(repo) -> None:
 
 
 def test_명세에_없는_번호를_잡는다(repo) -> None:
-    feature = FULL + "  @ORD-99-성공-1\n  시나리오: 유령\n    조건 가\n"
+    feature = FULL + "  @ORD-99-성공-1\n  Scenario: 유령\n" + GWT
     assert any("ORD-99" in p and "명세에 없는" in p for p in repo(feature=feature))
 
 
 def test_번호_없는_시나리오를_잡는다(repo) -> None:
-    feature = FULL + "  시나리오: 이름표 없음\n    조건 가\n"
+    feature = FULL + "  Scenario: 이름표 없음\n" + GWT
     assert any("사례 번호가 없음" in p for p in repo(feature=feature))
 
 
@@ -94,7 +100,7 @@ def test_엣지_같은_다른_낱말을_잡는다(repo) -> None:
 
 
 def test_사례_번호가_겹치면_잡는다(repo) -> None:
-    feature = FULL + "  @ORD-01-성공-1\n  시나리오: 또\n    조건 가\n"
+    feature = FULL + "  @ORD-01-성공-1\n  Scenario: 또\n" + GWT
     assert any("겹침" in p for p in repo(feature=feature))
 
 
@@ -132,7 +138,7 @@ def test_손으로_규칙은_확인_방법만_요구한다(repo) -> None:
 
 
 def test_초안_장은_시나리오가_없어도_된다(repo) -> None:
-    empty = "# language: ko\n기능: 빈 것\n"
+    empty = "Feature: 빈 것\n"
     assert repo(feature=empty, status="초안") == []
     assert repo(feature=empty, status="확정") != []
 
@@ -166,8 +172,26 @@ def test_표에_없는_코드의_규칙을_잡는다(repo) -> None:
 
 
 def test_표에_없는_코드의_태그를_잡는다(repo) -> None:
-    feature = FULL + "  @ENT-01-성공-1\n  시나리오: 다른 영역\n    조건 가\n"
+    feature = FULL + "  @ENT-01-성공-1\n  Scenario: 다른 영역\n" + GWT
     assert any("ENT" in p and "문서 목록" in p for p in repo(feature=feature))
+
+
+def test_한국어_키워드_파일을_잡는다(repo) -> None:
+    feature = "# language: ko\n기능: 주문\n  @ORD-01-성공-1\n  시나리오: 된다\n    조건 가\n    만약 나\n    그러면 다\n"
+    assert any("영어가 아님" in p for p in repo(feature=feature))
+
+
+@pytest.mark.parametrize("kind", ["Given", "When", "Then"])
+def test_Given_When_Then_중_하나가_빠지면_잡는다(repo, kind: str) -> None:
+    feature = FULL.replace(f"    {kind} ", "    And ", 1)
+    assert any(f"{kind} 가 없음" in p for p in repo(feature=feature))
+
+
+def test_Given_이_Background_에_있으면_통과한다(repo) -> None:
+    body = FULL.replace("    Given 가\n", "").replace(
+        "Feature: 주문\n", "Feature: 주문\n  Background:\n    Given 가\n"
+    )
+    assert repo(feature=body) == []
 
 
 # ── 이 저장소의 것 ──

@@ -47,7 +47,7 @@ def world() -> World:
     return World(Keymap.read(path))
 
 
-# ── 조건 ──
+# ── Given ──
 
 
 @given("아무 레이어도 누르지 않았다")
@@ -60,7 +60,7 @@ def _symbol(world: World) -> None:
     world.active = [BASE, SYMBOL]
 
 
-# ── 만일 ──
+# ── When ──
 
 SPOT = r"(?P<hand>왼|오른)엄지 (?P<nth>첫째|둘째|셋째|넷째|다섯째)를"
 
@@ -103,7 +103,7 @@ def _press_both(world: World, nth: str) -> None:
     )
 
 
-# ── 그러면 ──
+# ── Then ──
 
 
 def _hold_tap(world: World) -> tuple[Binding, Binding, dict[str, str]]:

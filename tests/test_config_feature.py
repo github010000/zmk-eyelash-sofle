@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
-from pytest_bdd import parsers, scenarios, then, when
+from pytest_bdd import given, parsers, scenarios, then, when
 
 from tools.keymap import (
     CONF,
@@ -50,7 +50,16 @@ def _list(text: str) -> list[Binding]:
     return _bindings(text.replace("<", " ").replace(">", " ").replace(",", " "))
 
 
-# ── 만일 ──
+# ── Given ──
+
+
+@given("키맵 파일과 conf 파일을 읽었다")
+def _read(world: World) -> None:
+    assert world.keymap.layers, "키맵에서 레이어를 하나도 못 읽음"
+    assert world.conf, "conf 에서 설정을 하나도 못 읽음"
+
+
+# ── When ──
 
 
 @when(parsers.re(r'"(?P<name>[^"]+)" 설정을 본다$'))
@@ -86,7 +95,7 @@ def _nav_joystick(world: World) -> None:
     world.sent = [world.keymap.at("NAV", *SPOTS[s]) for s in spots]
 
 
-# ── 그러면 ──
+# ── Then ──
 
 
 @then(parsers.re(r'"(?P<prop>[^"]+)" 는 (?P<value>\d+) (?:이다|다)$'))
@@ -96,7 +105,7 @@ def _number(world: World, prop: str, value: str) -> None:
 
 @then(parsers.re(r'"(?P<name>[^"]+)" (?:은|는) "(?P<value>[^"]+)" (?:이다|다)$'))
 def _text(world: World, name: str, value: str) -> None:
-    # 「만일」이 설정 블록을 봤으면 그 속성, conf · 정의를 봤으면 그 값
+    # When 이 설정 블록을 봤으면 그 속성, conf · 정의를 봤으면 그 값
     got = world.props.get(name) if world.props else world.values.get(name)
     assert got == value, f"{name} = {got}"
 

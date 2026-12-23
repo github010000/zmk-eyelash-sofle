@@ -136,6 +136,9 @@ class Scenario:
     title: str
     tags: tuple[str, ...]
     where: str
+    steps: frozenset[str] = (
+        frozenset()
+    )  # 갖춘 키워드: Given · When · Then (Background 포함)
 
     @property
     def todo(self) -> bool:
@@ -188,34 +191,62 @@ def read_rules(spec_dir: Path, p: Patterns) -> tuple[list[Rule], list[str]]:
     return rules, problems
 
 
-def _walk(children: list[Any], inherited: tuple[str, ...], file: str) -> list[Scenario]:
+STEP = {
+    "Context": "Given",
+    "Action": "When",
+    "Outcome": "Then",
+}  # And · But 는 앞 키워드를 잇는다
+
+
+def _kinds(steps: list[Any]) -> frozenset[str]:
+    return frozenset(STEP[s["keywordType"]] for s in steps if s["keywordType"] in STEP)
+
+
+def _walk(
+    children: list[Any],
+    inherited: tuple[str, ...],
+    file: str,
+    background: frozenset[str] = frozenset(),
+) -> list[Scenario]:
     out: list[Scenario] = []
+    for child in children:
+        if "background" in child:
+            background |= _kinds(child["background"]["steps"])
     for child in children:
         if "rule" in child:
             tags = inherited + tuple(t["name"] for t in child["rule"]["tags"])
-            out += _walk(child["rule"]["children"], tags, file)
+            out += _walk(child["rule"]["children"], tags, file, background)
         elif "scenario" in child:
             s = child["scenario"]
             tags = inherited + tuple(t["name"] for t in s["tags"])
-            out.append(Scenario(s["name"], tags, f"{file}:{s['location']['line']}"))
+            steps = background | _kinds(s["steps"])
+            out.append(
+                Scenario(s["name"], tags, f"{file}:{s['location']['line']}", steps)
+            )
     return out
 
 
 def read_features(
     feature_dir: Path, p: Patterns
-) -> tuple[list[Scenario], set[tuple[str, str]]]:
-    """시나리오 전부와, 「없음: 이유」로 면제한 (규칙, 종류)를 읽는다."""
+) -> tuple[list[Scenario], set[tuple[str, str]], list[str]]:
+    """시나리오 전부와, 「없음: 이유」로 면제한 (규칙, 종류)와, 영어 키워드가 아닌 파일을 읽는다."""
     scenarios: list[Scenario] = []
     waived: set[tuple[str, str]] = set()
+    problems: list[str] = []
     for path in sorted(feature_dir.glob("**/*.feature")):
         doc = Parser().parse(path.read_text())
         for comment in doc["comments"]:
             if m := p.waiver.match(comment["text"].strip()):
                 waived.add((m[1], m[2]))
         if feature := doc.get("feature"):
+            if feature["language"] != "en":
+                problems.append(
+                    f"{path.name} 키워드가 영어가 아님(language: {feature['language']}) — "
+                    "Feature · Scenario · Given · When · Then 으로 쓰고 「# language:」 줄을 뺄 것"
+                )
             tags = tuple(t["name"] for t in feature["tags"])
             scenarios += _walk(feature["children"], tags, path.name)
-    return scenarios, waived
+    return scenarios, waived, problems
 
 
 def _render(text: str, file: str, rules: list[Rule], scenarios: list[Scenario]) -> str:
@@ -248,7 +279,7 @@ def rewrite(spec_dir: Path, feature_dir: Path) -> list[str]:
     except IndexError_:
         return []
     rules, _ = read_rules(spec_dir, p)
-    scenarios, _ = read_features(feature_dir, p)
+    scenarios, _, _ = read_features(feature_dir, p)
     changed: list[str] = []
     for path in sorted(spec_dir.glob("*.md")):
         text = path.read_text()
@@ -266,7 +297,8 @@ def check(spec_dir: Path, feature_dir: Path) -> list[str]:
     except IndexError_ as e:
         return [str(e)]
     rules, problems = read_rules(spec_dir, p)
-    scenarios, waived = read_features(feature_dir, p)
+    scenarios, waived, feature_problems = read_features(feature_dir, p)
+    problems += feature_problems
     by_id: dict[str, Rule] = {}
     for rule in rules:
         if rule.id in by_id:
@@ -278,6 +310,10 @@ def check(spec_dir: Path, feature_dir: Path) -> list[str]:
     for s in scenarios:
         if not s.cases(p):
             problems.append(f"{s.where} 「{s.title}」 에 사례 번호가 없음")
+        if not s.todo and (missing := [k for k in STEP.values() if k not in s.steps]):
+            problems.append(
+                f"{s.where} 「{s.title}」 에 {' · '.join(missing)} 가 없음(Given 은 Background 에 있어도 된다)"
+            )
         for tag in s.tags:
             if (m := ANY_CASE.match(tag)) and m[1] not in p.areas:
                 problems.append(
