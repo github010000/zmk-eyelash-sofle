@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from tools.keymap import KEYMAP, Binding, Keymap, has_modifier, key_name
+from tools.keymap import KEYMAP, SPOTS, Binding, Keymap, has_modifier, key_name
 
 ROOT = Path(__file__).parent.parent
 scenarios(str(ROOT / "features/key.feature"))
@@ -20,27 +20,6 @@ scenarios(str(ROOT / "features/key.feature"))
 BASE = "QWERTY"
 LAYER_BEHAVIORS = {"mo", "tog", "to", "lt", "sl"}
 EMPTY = {"none", "trans"}
-
-
-def _spots() -> dict[str, tuple[int, int]]:
-    """실물 자리 이름 → (줄, 칸). 키맵이 아니라 키보드 모양에서 정한 표 — 시험의 기준."""
-    rows = [
-        ["1 왼쪽", "1", "2", "3", "4", "5", "조이스틱 위", "6", "7", "8", "9", "0"]
-        + ["0 오른쪽"],
-        ["Q 왼쪽", "Q", "W", "E", "R", "T", "조이스틱 아래", "Y", "U", "I", "O", "P"]
-        + ["P 오른쪽"],
-        ["A 왼쪽", "A", "S", "D", "F", "G", "조이스틱 왼쪽", "H", "J", "K", "L", ";"]
-        + ["'"],
-        ["Z 왼쪽", "Z", "X", "C", "V", "B", "조이스틱 오른쪽", "N", "M", ",", "."]
-        + ["/", "/ 오른쪽"],
-    ]
-    spots = {name: (r, c) for r, row in enumerate(rows) for c, name in enumerate(row)}
-    spots["롤러 누름"] = (4, 0)
-    spots["조이스틱 누름"] = (4, 6)
-    return spots
-
-
-SPOTS = _spots()
 
 
 @dataclass

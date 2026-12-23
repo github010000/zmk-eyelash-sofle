@@ -84,6 +84,22 @@ class Keymap:
             raise ValueError(f"없는 자리: 줄 {row} · 칸 {col}")
         return cells[row * ROW_WIDTH + col]
 
+    def resolve(self, active: list[str], row: int, col: int) -> Binding:
+        """켜진 레이어들에서 그 자리(줄 · 칸)를 누를 때의 바인딩.
+
+        ZMK 처럼 번호가 높은 켜진 레이어부터 보고, 투명(&trans)이면 아래로 내려간다.
+        """
+        for layer in sorted(active, key=self.order.index, reverse=True):
+            binding = self.at(layer, row, col)
+            if not binding.transparent:
+                return binding
+        raise ValueError(f"켜진 레이어 {active} 모두 투명: 줄 {row} · 칸 {col}")
+
+    def disconnects_slot0(self, binding: Binding) -> bool:
+        """그 바인딩이 매크로로 슬롯 0(mbp15) 연결을 끊는가(BT_DISC 0)."""
+        props = self.behaviors.get(binding.behavior, {})
+        return "BT_DISC 0" in props.get("bindings", "")
+
     def roller(self, layer: str) -> list[Binding]:
         """그 레이어에서 롤러를 돌릴 때 나가는 동작들(두 방향). 롤러가 없으면 빈 목록."""
         sent: list[Binding] = []
@@ -172,6 +188,17 @@ KEYS: dict[str, set[str]] = {
     "↓": {"DOWN", "DOWN_ARROW"},
     "←": {"LEFT", "LEFT_ARROW"},
     "→": {"RIGHT", "RIGHT_ARROW"},
+    "~": {"TILDE"},
+    "-": {"MINUS"},
+    "=": {"EQUAL"},
+    "[": {"LBKT", "LEFT_BRACKET"},
+    "]": {"RBKT", "RIGHT_BRACKET"},
+    "Home": {"HOME"},
+    "End": {"END"},
+    "PgUp": {"PG_UP", "PAGE_UP"},
+    "PgDn": {"PG_DN", "PAGE_DOWN"},
+    "Insert": {"INSERT", "INS"},
+    "CapsLock": {"CAPS", "CAPSLOCK", "CLCK"},
     "음소거": {"C_MUTE", "K_MUTE"},
     "볼륨": {
         "C_VOL_UP",
@@ -181,6 +208,7 @@ KEYS: dict[str, set[str]] = {
         "K_VOL_UP",
         "K_VOL_DN",
     },
+    **{f"F{n}": {f"F{n}"} for n in range(1, 25)},
     **{c: {c} for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
     **{d: {f"N{d}", f"NUMBER_{d}"} for d in "0123456789"},
 }
@@ -193,12 +221,75 @@ def key_name(code: str) -> str | None:
     return next((name for name, codes in KEYS.items() if code in codes), None)
 
 
+# 수식키를 씌운 코드의 앞 글자(LA · LG …) → 명세의 수식키 이름
+_WRAP_NAMES = {"C": "Ctrl", "S": "Shift", "A": "Option", "G": "Cmd"}
+_WRAP = re.compile(r"^[LR]([CSAG])\((\w+)\)$")
+
+# 키가 아닌 동작 → 명세의 이름
+ACTIONS: dict[tuple[str, str], str] = {
+    ("mkp", "LCLK"): "마우스 왼 클릭",
+    ("mkp", "MCLK"): "마우스 가운데 클릭",
+    ("mkp", "RCLK"): "마우스 오른 클릭",
+    ("mkp", "MB4"): "마우스 뒤로",
+    ("mkp", "MB5"): "마우스 앞으로",
+    ("mmv", "MOVE_UP"): "커서 위",
+    ("mmv", "MOVE_DOWN"): "커서 아래",
+    ("mmv", "MOVE_LEFT"): "커서 왼쪽",
+    ("mmv", "MOVE_RIGHT"): "커서 오른쪽",
+    ("rgb_ug", "RGB_EFR"): "RGB 효과 뒤로",
+    ("rgb_ug", "RGB_SPI"): "RGB 속도 올리기",
+}
+
+
+def describe(binding: Binding) -> str | None:
+    """바인딩을 명세의 동작 이름으로. 예: `&kp LA(LEFT)` → "Option+←". 모르면 None."""
+    if binding.behavior == "kp" and binding.params:
+        code = binding.params[0]
+        if m := _WRAP.match(code):
+            inner = key_name(m.group(2))
+            return f"{_WRAP_NAMES[m.group(1)]}+{inner}" if inner else None
+        return key_name(code)
+    if not binding.params:
+        return None
+    return ACTIONS.get((binding.behavior, binding.params[0]))
+
+
+def bt_slot(binding: Binding) -> str | None:
+    """블루투스 슬롯을 바꾸는 바인딩이면 그 슬롯 번호. `&bt BT_SEL 0` · `&bt_away 1`."""
+    if binding.behavior == "bt" and binding.params[:1] == ("BT_SEL",):
+        return binding.params[1]
+    if binding.behavior == "bt_away" and binding.params:
+        return binding.params[0]
+    return None
+
+
 def has_modifier(binding: Binding) -> bool:
     """수식키를 보내거나 씌운 &kp 바인딩인가."""
     if binding.behavior != "kp" or not binding.params:
         return False
     code = binding.params[0]
     return code in MODIFIERS or bool(_WRAPPED.match(code))
+
+
+def _spots() -> dict[str, tuple[int, int]]:
+    """실물 자리 이름 → (줄, 칸). 키맵이 아니라 키보드 모양에서 정한 표 — 시험의 기준."""
+    rows = [
+        ["1 왼쪽", "1", "2", "3", "4", "5", "조이스틱 위", "6", "7", "8", "9", "0"]
+        + ["0 오른쪽"],
+        ["Q 왼쪽", "Q", "W", "E", "R", "T", "조이스틱 아래", "Y", "U", "I", "O", "P"]
+        + ["P 오른쪽"],
+        ["A 왼쪽", "A", "S", "D", "F", "G", "조이스틱 왼쪽", "H", "J", "K", "L", ";"]
+        + ["'"],
+        ["Z 왼쪽", "Z", "X", "C", "V", "B", "조이스틱 오른쪽", "N", "M", ",", "."]
+        + ["/", "/ 오른쪽"],
+    ]
+    spots = {name: (r, c) for r, row in enumerate(rows) for c, name in enumerate(row)}
+    spots["롤러 누름"] = (4, 0)
+    spots["조이스틱 누름"] = (4, 6)
+    return spots
+
+
+SPOTS = _spots()
 
 
 def _bindings(text: str) -> list[Binding]:
