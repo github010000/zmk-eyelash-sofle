@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 KEYMAP = Path(__file__).parent.parent / "config/eyelash_sofle.keymap"
+CONF = Path(__file__).parent.parent / "config/eyelash_sofle.conf"
 
 THUMB_ROW = 12  # 엄지 줄 칸 수
 THUMB_SIDE = 5  # 손마다 엄지 키 수
@@ -29,6 +30,8 @@ _LAYER = re.compile(
 )
 _NODE = re.compile(r"(\w+)\s*:\s*\w+\s*\{(.*?)\};", re.DOTALL)
 _PROP = re.compile(r"([\w-]+)\s*=\s*(.*?);", re.DOTALL)
+_OVERRIDE = re.compile(r"^&(\w+)\s*\{(.*?)\};", re.DOTALL | re.MULTILINE)
+_DEFINE = re.compile(r"^#define\s+(\w+)\s+(\S+)", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,8 @@ class Keymap:
     behaviors: dict[str, dict[str, str]] = field(default_factory=dict)  # 이름 → 속성
     sensors: dict[str, list[Binding]] = field(default_factory=dict)  # 레이어 → 롤러
     combos: list[Combo] = field(default_factory=list)
+    overrides: dict[str, dict[str, str]] = field(default_factory=dict)  # &mmv { … }
+    defines: dict[str, str] = field(default_factory=dict)  # #define 이름 → 값
 
     @classmethod
     def read(cls, path: Path = KEYMAP) -> Keymap:
@@ -72,6 +77,11 @@ class Keymap:
             keymap.layers[name] = _bindings(body)
             keymap.sensors[name] = _bindings(sensor)
         keymap.combos = _combos(text)
+        keymap.defines = dict(_DEFINE.findall(text))
+        for label, body in _OVERRIDE.findall(text):
+            keymap.overrides[label] = {
+                k: " ".join(v.split()) for k, v in _PROP.findall(body)
+            }
         for label, body in _NODE.findall(text):
             props = {k: " ".join(v.split()) for k, v in _PROP.findall(body)}
             if "compatible" in props:
@@ -215,6 +225,9 @@ KEYS: dict[str, set[str]] = {
     "Insert": {"INSERT", "INS"},
     "CapsLock": {"CAPS", "CAPSLOCK", "CLCK"},
     "음소거": {"C_MUTE", "K_MUTE"},
+    "재생/정지": {"C_PP", "C_PLAY_PAUSE"},
+    "이전 곡": {"C_PREV", "C_PREVIOUS"},
+    "다음 곡": {"C_NEXT"},
     "볼륨": {
         "C_VOL_UP",
         "C_VOL_DN",
@@ -360,3 +373,34 @@ def _combos(text: str) -> list[Combo]:
 def _bindings(text: str) -> list[Binding]:
     parts = [p.strip() for p in (text or "").split("&") if p.strip()]
     return [Binding.parse("&" + p) for p in parts]
+
+
+_MOVE = re.compile(r"^MOVE_([XY])\((-?)(\w+)\)$")
+
+
+def scroll(keymap: Keymap, binding: Binding) -> tuple[str, int] | None:
+    """스크롤(&msc MOVE_Y(-ROLL_SCRL))이면 (방향, 속도). 방향은 위 · 아래 · 왼쪽 · 오른쪽.
+
+    ZMK dt-bindings/zmk/pointing.h: SCRL_UP = MOVE_Y(+) · SCRL_DOWN = MOVE_Y(−) ·
+    SCRL_LEFT = MOVE_X(−) · SCRL_RIGHT = MOVE_X(+). 속도 이름은 #define 값으로 푼다.
+    """
+    if binding.behavior != "msc" or len(binding.params) != 1:
+        return None
+    m = _MOVE.match(binding.params[0])
+    if not m:
+        return None
+    axis, minus, value = m.groups()
+    value = keymap.defines.get(value, value)
+    way = {("Y", ""): "위", ("Y", "-"): "아래", ("X", "-"): "왼쪽", ("X", ""): "오른쪽"}
+    return way[(axis, minus)], int(value)
+
+
+def read_conf(path: Path = CONF) -> dict[str, str]:
+    """conf 파일의 CONFIG_이름=값 줄을 읽는다(주석 줄은 건너뜀). 같은 이름이 또 나오면 뒤가 이긴다."""
+    found: dict[str, str] = {}
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            name, value = line.split("=", 1)
+            found[name.strip()] = value.strip()
+    return found
