@@ -16,6 +16,7 @@ LIST = "<!-- 시나리오 목록 -->\n<!-- /시나리오 목록 -->\n"
 INDEX = "# 색인\n\n## 문서 목록\n\n| 파일 | 코드 | 다루는 것 |\n|---|---|---|\n| [01.md](01.md) | `ORD` | 주문 |\n| [90.md](90.md) |  | 판정 모음 |\n"
 RULE = "- **ORD-01 [사고규칙] 우리가 번호를 만든다.** 설명\n"
 GWT = "    Given 가\n    When 나\n    Then 다\n"
+LINK = 'from pytest_bdd import scenarios\n\nscenarios("../features/{}.feature")\n'
 FULL = """Feature: 주문
   @ORD-01-성공-1
   Scenario: 된다
@@ -45,6 +46,7 @@ def repo(tmp_path: Path):
         status: str = "확정",
         fill: bool = True,
         index: str | None = INDEX,
+        link: bool = True,
     ) -> list[str]:
         spec, feat = tmp_path / "spec", tmp_path / "features"
         spec.mkdir(exist_ok=True)
@@ -52,6 +54,10 @@ def repo(tmp_path: Path):
         text = f"# 장\n\n> 상태: **{status}**\n\n{rules}\n{LIST}"
         (spec / "01.md").write_text(text)
         (feat / "a.feature").write_text(feature)
+        if link:
+            tests = tmp_path / "tests"
+            tests.mkdir(exist_ok=True)
+            (tests / "test_a.py").write_text(LINK.format("a"))
         if index is not None:
             (spec / "00-index.md").write_text(index)
         if fill:
@@ -203,8 +209,52 @@ def test_다른_파일이면_제목이_같아도_된다(repo, tmp_path: Path) ->
     other = FULL.replace("ORD-01-", "ORD-02-")
     (tmp_path / "features").mkdir(exist_ok=True)
     (tmp_path / "features" / "b.feature").write_text(other)
+    (tmp_path / "tests").mkdir(exist_ok=True)
+    (tmp_path / "tests" / "test_b.py").write_text(LINK.format("b"))
     rules = RULE + "- **ORD-02 [사고규칙] 둘째.** 설명\n"
     assert not any("제목이" in p for p in repo(rules=rules))
+
+
+def test_시험에_잇지_않은_시나리오_파일을_잡는다(repo) -> None:
+    assert any("부르는 시험이 없음" in p for p in repo(link=False))
+
+
+def test_폴더째_부르면_이은_것으로_본다(repo, tmp_path: Path) -> None:
+    (tmp_path / "tests").mkdir(exist_ok=True)
+    (tmp_path / "tests" / "test_all.py").write_text(
+        'from pytest_bdd import scenarios\n\nscenarios("../features")\n'
+    )
+    assert repo(link=False) == []
+
+
+def test_파일_이름이_든_문자열이어도_pytest_bdd_밖이면_이은_것이_아니다(
+    repo, tmp_path: Path
+) -> None:
+    (tmp_path / "tests").mkdir(exist_ok=True)
+    (tmp_path / "tests" / "test_x.py").write_text('NAME = "a.feature"\n')
+    assert any("부르는 시험이 없음" in p for p in repo(link=False))
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        'scenarios(str(Path(__file__).parent.parent / "features/a.feature"))',
+        'scenarios(str(ROOT / "features/a.feature"))',
+        "scenario('../features/a.feature', '된다')",
+    ],
+)
+def test_흔한_부르기_꼴을_알아본다(repo, tmp_path: Path, call: str) -> None:
+    (tmp_path / "tests").mkdir(exist_ok=True)
+    (tmp_path / "tests" / "test_y.py").write_text(
+        f"from pytest_bdd import scenario, scenarios\n\n{call}\n"
+    )
+    assert repo(link=False) == []
+
+
+def test_검사기_자신의_시험_파일은_부르기로_세지_않는다(repo, tmp_path: Path) -> None:
+    (tmp_path / "tests").mkdir(exist_ok=True)
+    (tmp_path / "tests" / "test_spectrace.py").write_text(Path(__file__).read_text())
+    assert any("부르는 시험이 없음" in p for p in repo(link=False))
 
 
 # ── 이 저장소의 것 ──

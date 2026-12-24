@@ -299,8 +299,62 @@ def rewrite(spec_dir: Path, feature_dir: Path) -> list[str]:
     return changed
 
 
-def check(spec_dir: Path, feature_dir: Path) -> list[str]:
-    """어긋난 곳을 모두 돌려준다. 비어 있으면 통과."""
+# pytest-bdd 시험 파일에서 scenarios("…") · scenario("…") 의 첫 문자열. str(ROOT / "x") 꼴도 받는다
+CALL = re.compile(r"""\bscenarios?\(\s*(?:str\()?[^"'\n]*?["']([^"']+)["']""")
+SKIP_DIRS = {"node_modules", "site-packages", "__pycache__", "venv"}
+SELF = {
+    "spectrace.py",
+    "test_spectrace.py",
+}  # 검사기 자신의 시험은 표본 문자열에 scenarios(…) 를 담고 있다
+
+
+def _calls(root: Path) -> list[str]:
+    """root 아래 pytest-bdd 를 쓰는 .py 의 scenarios() 인자 문자열들. 숨은 폴더 · 설치 폴더는 건너뛴다."""
+    found: list[str] = []
+    for path in sorted(root.rglob("*.py")):
+        parts = path.relative_to(root).parts[:-1]
+        if any(x.startswith(".") or x in SKIP_DIRS for x in parts):
+            continue
+        if path.name in SELF:
+            continue
+        text = path.read_text(errors="ignore")
+        if "pytest_bdd" in text:
+            found += CALL.findall(text)
+    return found
+
+
+def unlinked(feature_dir: Path, root: Path) -> list[str]:
+    """어느 시험도 부르지 않는 .feature 파일. 파일 이름으로 부르거나, 그 파일이 든 폴더를 부르면 이은 것으로 본다."""
+    calls = [c.rstrip("/") for c in _calls(root)]
+    problems: list[str] = []
+    for path in sorted(feature_dir.glob("**/*.feature")):
+        rel = path.relative_to(feature_dir.parent).as_posix()
+        dirs = {
+            d.as_posix()
+            for d in path.relative_to(feature_dir.parent).parents
+            if d.as_posix() != "."
+        }
+        hit = any(
+            (c == path.name or c.endswith("/" + path.name) or c.endswith(rel))
+            or (
+                not c.endswith(".feature")
+                and any(c == d or c.endswith("/" + d) for d in dirs)
+            )
+            for c in calls
+        )
+        if not hit:
+            problems.append(
+                f'{rel} 를 부르는 시험이 없음 — pytest-bdd 시험에서 scenarios("…/{path.name}") 로 이을 것'
+                "(파일 이름을 문자열로 적어야 검사기가 알아본다)"
+            )
+    return problems
+
+
+def check(spec_dir: Path, feature_dir: Path, root: Path | None = None) -> list[str]:
+    """어긋난 곳을 모두 돌려준다. 비어 있으면 통과.
+
+    root 는 시험 코드를 찾을 곳 — 주지 않으면 features 폴더의 부모(저장소 루트). 시험 폴더 이름은 정하지 않는다.
+    """
     try:
         p = patterns(spec_dir)
     except IndexError_ as e:
@@ -308,6 +362,7 @@ def check(spec_dir: Path, feature_dir: Path) -> list[str]:
     rules, problems = read_rules(spec_dir, p)
     scenarios, waived, feature_problems = read_features(feature_dir, p)
     problems += feature_problems
+    problems += unlinked(feature_dir, root or feature_dir.parent)
     by_id: dict[str, Rule] = {}
     for rule in rules:
         if rule.id in by_id:
