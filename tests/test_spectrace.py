@@ -194,6 +194,19 @@ def test_Given_이_Background_에_있으면_통과한다(repo) -> None:
     assert repo(feature=body) == []
 
 
+def test_한_파일에_제목이_같은_시나리오를_잡는다(repo) -> None:
+    feature = FULL.replace("Scenario: 선 위", "Scenario: 된다")
+    assert any("제목이" in p and "같음" in p for p in repo(feature=feature))
+
+
+def test_다른_파일이면_제목이_같아도_된다(repo, tmp_path: Path) -> None:
+    other = FULL.replace("ORD-01-", "ORD-02-")
+    (tmp_path / "features").mkdir(exist_ok=True)
+    (tmp_path / "features" / "b.feature").write_text(other)
+    rules = RULE + "- **ORD-02 [사고규칙] 둘째.** 설명\n"
+    assert not any("제목이" in p for p in repo(rules=rules))
+
+
 # ── 이 저장소의 것 ──
 def test_이_리포의_명세와_시나리오가_짝이_맞는다() -> None:
     assert check(ROOT / "docs/spec", ROOT / "features") == []

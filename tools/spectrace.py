@@ -245,7 +245,16 @@ def read_features(
                     "Feature · Scenario · Given · When · Then 으로 쓰고 「# language:」 줄을 뺄 것"
                 )
             tags = tuple(t["name"] for t in feature["tags"])
-            scenarios += _walk(feature["children"], tags, path.name)
+            found = _walk(feature["children"], tags, path.name)
+            first: dict[str, str] = {}
+            for s in found:
+                # pytest-bdd 는 제목이 같은 시나리오를 하나만 돌리고 나머지를 말없이 버린다
+                if s.title in first:
+                    problems.append(
+                        f"{s.where} 「{s.title}」 제목이 {first[s.title]} 와 같음 — pytest-bdd 가 하나만 돌린다"
+                    )
+                first.setdefault(s.title, s.where)
+            scenarios += found
     return scenarios, waived, problems
 
 
