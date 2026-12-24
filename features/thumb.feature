@@ -31,14 +31,19 @@ Feature: 엄지 줄 — 양손 엄지 10키 · SYMBOL 위 오른엄지 짝 · �
   # @THB-03-경계 없음: 자리 하나에 키 하나를 정할 뿐 — 숫자나 상태로 갈리지 않는다
   # @THB-03-실패 없음: 조건이 없는 배치 규칙 — 조건이 안 맞는 경우가 없다
 
-  @THB-04-성공-1
-  Scenario: 왼엄지 넷째(엄지 쉼 자리)는 Enter
+  @THB-23-성공-1
+  Scenario: 왼엄지 넷째(엄지 쉼 자리)는 Backspace
     Given 아무 레이어도 누르지 않았다
     When 왼엄지 넷째를 누른다
-    Then "Enter" 가 나간다
+    Then "Backspace" 가 나간다
 
-  # @THB-04-경계 없음: 자리 하나에 키 하나를 정할 뿐 — 숫자나 상태로 갈리지 않는다
-  # @THB-04-실패 없음: 조건이 없는 배치 규칙 — 조건이 안 맞는 경우가 없다
+  @THB-23-실패-1
+  Scenario: 왼엄지 넷째는 앞으로 지우기(Delete)가 아니다
+    Given 아무 레이어도 누르지 않았다
+    When 왼엄지 넷째를 누른다
+    Then "Delete" 는 나가지 않는다
+
+  # @THB-23-경계 없음: 자리 하나에 키 하나를 정할 뿐 — 숫자나 상태로 갈리지 않는다
 
   @THB-05-성공-1
   Scenario: 왼엄지 맨 안쪽은 누르는 동안 SYMBOL 레이어를 켠다
@@ -92,19 +97,14 @@ Feature: 엄지 줄 — 양손 엄지 10키 · SYMBOL 위 오른엄지 짝 · �
   # @THB-09-경계 없음: 자리 하나에 키 하나를 정할 뿐 — 숫자나 상태로 갈리지 않는다
   # @THB-09-실패 없음: 조건이 없는 배치 규칙 — 조건이 안 맞는 경우가 없다
 
-  @THB-10-성공-1
-  Scenario: 오른엄지 맨 안쪽은 Backspace
+  @THB-24-성공-1
+  Scenario: 오른엄지 맨 안쪽은 Enter
     Given 아무 레이어도 누르지 않았다
     When 오른엄지 다섯째를 누른다
-    Then "Backspace" 가 나간다
+    Then "Enter" 가 나간다
 
-  @THB-10-실패-1
-  Scenario: 오른엄지 맨 안쪽은 앞으로 지우기(Delete)가 아니다
-    Given 아무 레이어도 누르지 않았다
-    When 오른엄지 다섯째를 누른다
-    Then "Delete" 는 나가지 않는다
-
-  # @THB-10-경계 없음: 자리 하나에 키 하나를 정할 뿐 — 숫자나 상태로 갈리지 않는다
+  # @THB-24-경계 없음: 자리 하나에 키 하나를 정할 뿐 — 숫자나 상태로 갈리지 않는다
+  # @THB-24-실패 없음: 조건이 없는 배치 규칙 — 조건이 안 맞는 경우가 없다
 
   @THB-11-성공-1
   Scenario Outline: 양손 같은 자리는 같은 키
@@ -184,19 +184,19 @@ Feature: 엄지 줄 — 양손 엄지 10키 · SYMBOL 위 오른엄지 짝 · �
 
   # ── SYMBOL 을 누른 채 오른엄지 ──
 
-  @THB-17-성공-1
-  Scenario: SYMBOL 을 누른 채 Backspace 자리는 Delete
+  @THB-25-성공-1
+  Scenario: SYMBOL 을 누른 채 오른엄지 맨 안쪽은 Delete
     Given SYMBOL 을 누르고 있다
     When 오른엄지 다섯째를 누른다
     Then "Delete" 가 나간다
 
-  @THB-17-실패-1
-  Scenario: SYMBOL 없이 Backspace 자리는 Delete 가 아니다
+  @THB-25-실패-1
+  Scenario: SYMBOL 없이 오른엄지 맨 안쪽은 Delete 가 아니다
     Given 아무 레이어도 누르지 않았다
     When 오른엄지 다섯째를 누른다
     Then "Delete" 는 나가지 않는다
 
-  # @THB-17-경계 없음: SYMBOL 누름 · 안 누름 두 상태뿐이고 둘 다 성공 · 실패에서 본다
+  # @THB-25-경계 없음: SYMBOL 누름 · 안 누름 두 상태뿐이고 둘 다 성공 · 실패에서 본다
 
   @THB-18-성공-1
   Scenario: SYMBOL 을 누른 채 Space 자리는 Option
@@ -262,7 +262,7 @@ Feature: 엄지 줄 — 양손 엄지 10키 · SYMBOL 위 오른엄지 짝 · �
       | 첫째 | Ctrl  |
       | 둘째 | Shift |
       | 셋째 | Cmd   |
-      | 넷째 | Enter |
+      | 넷째 | Backspace |
 
-  # @THB-22-경계 없음: SYMBOL 누름 · 안 누름 두 상태뿐 — 안 누름은 THB-01 ~ THB-04 가 정한다
-  # @THB-22-실패 없음: SYMBOL 을 안 누른 경우는 THB-01 ~ THB-04 가 정한다
+  # @THB-22-경계 없음: SYMBOL 누름 · 안 누름 두 상태뿐 — 안 누름은 THB-01 ~ THB-03 · THB-23 이 정한다
+  # @THB-22-실패 없음: SYMBOL 을 안 누른 경우는 THB-01 ~ THB-03 · THB-23 이 정한다

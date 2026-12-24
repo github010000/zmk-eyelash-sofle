@@ -44,7 +44,7 @@ SYMBOL(왼엄지 맨 안쪽을 누르는 동안 · THB-05)은 타자 칠 때 손
 
 ## 이 장에서 다루지 않는 것
 
-- SYMBOL 위 엄지 줄 — `THB` 장(THB-17 ~ THB-22).
+- SYMBOL 위 엄지 줄 — `THB` 장(THB-18 ~ THB-22 · THB-25).
 - 커서 속도 · 가속, 슬롯을 바꿀 때 연결을 끊는 동작의 내용 — `CFG` 장.
 
 ## 시나리오 (`features/symbol.feature`)
