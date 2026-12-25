@@ -98,15 +98,26 @@
             ;
     };
 
-    // 오른엄지 한/영 키: 탭 = 한/영(F18) · 홀드 = 오른쪽 Cmd (2026-12-21 왼손 부담 나누기)
-    // 홀드는 LGUI — mbp15 Karabiner 프로필 전체 규칙 「right_command → f18」이 RGUI 를 한/영으로 바꿔 버리기 때문
-    // tap-preferred: 200ms 안에 떼면 다른 키와 겹쳐도 한/영 — 한/영 직후 빠른 타자가 Cmd+글자로 새는 것 방지
-    cmd_han: cmd_han {
+    // 오른엄지 한/영 키: 탭 = 한/영(F18) · 홀드 = Ctrl (12-21 홀드 Cmd → 12-25 #10 Ctrl · THB-34 · 39)
+    //   홀드는 LCTRL — 엄지 첫째 Ctrl 과 같은 코드
+    // tap-preferred: 200ms 안에 떼면 다른 키와 겹쳐도 한/영 — 한/영 직후 빠른 타자가 Ctrl+글자로 새는 것 방지
+    ctl_han: ctl_han {
         compatible = "zmk,behavior-hold-tap";
         #binding-cells = <2>;
         flavor = "tap-preferred";
         tapping-term-ms = <200>;
         bindings = <&kp>, <&kp>;
+    };
+
+    // 왼엄지 셋째: 탭 = 원샷 Shift · 홀드 = Cmd (12-25 #10 · THB-35 ~ 38) — 바깥 Shift 는 손을 떼야 닿아서
+    //   홀드는 LGUI — RGUI 는 mbp15 Karabiner 「right_command → f18」이 한/영으로 바꿈
+    // balanced: 누른 채 다른 키를 눌렀다 떼면 200ms 전이라도 Cmd — 빠른 Cmd+C 가 Shift+C 로 새지 않게
+    cmd_sft: cmd_sft {
+        compatible = "zmk,behavior-hold-tap";
+        #binding-cells = <2>;
+        flavor = "balanced";
+        tapping-term-ms = <200>;
+        bindings = <&kp>, <&sk>;
     };
 
     combos {
@@ -123,8 +134,9 @@
         // Layer 0: QWERTY 메인 배열 (중앙 컬럼 ↑↓←→ = 오른쪽 조이스틱)
         //   엄지 줄(12-25 #9 — 외울 문장): 왼엄지는 띄우기(Space) · 오른엄지는 끝내기 · 지우기(Enter · BSPC · 한/영) ·
         //     SYMBOL 을 누르면 같은 자리에서 같은 계열의 변형 · 수정자는 바깥 그대로(양손 일치 Ctrl · 원샷 Shift)
-        //   왼엄지(바깥→안): ① Ctrl · ② Shift(원샷) · ③ Cmd · ④ SPACE(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞)
-        //   오른엄지(조이스틱에서 바깥으로): ENTER · BSPC · 한/영(탭)/Cmd(홀드) · Shift(원샷) · Ctrl
+        //   셋째는 겸용(12-25 #10): 탭 = 글자 바꾸기(왼 원샷 Shift · 오른 한/영) · 홀드 = 수정자(왼 Cmd · 오른 Ctrl)
+        //   왼엄지(바깥→안): ① Ctrl · ② Shift(원샷) · ③ 원샷 Shift(탭)/Cmd(홀드) · ④ SPACE(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞)
+        //   오른엄지(조이스틱에서 바깥으로): ENTER · BSPC · 한/영(탭)/Ctrl(홀드) · Shift(원샷) · Ctrl
         //   SYMBOL 누른 채 오른엄지: ENTER 자리→Shift+Enter · BSPC 자리→DEL · 한/영→WIN 레이어 · Shift 그대로 · Ctrl→SYSTEM 레이어
         //   SYMBOL+Z/X/C = 슬롯 mbp15/imac27/mbp13(12-21 윈도우 → mbp13) · SYMBOL+N/M = 단어 단위 ←/→ (RGB 는 SYSTEM 오른손 윗줄로)
         //   A 왼쪽 = Tab(12-21 · Q 왼쪽 Tab 도 그대로 둠 · Ctrl 은 엄지에) · 왼쪽 새끼(맨 아래 바깥) = NAV 레이어 홀드(12-21 밤 · 옛 예비 Shift)
@@ -137,7 +149,7 @@
 &kp TAB     &kp Q      &kp W      &kp E       &kp R      &kp T     &kp DOWN    &kp Y      &kp U      &kp I      &kp O      &kp P       &kp BSLH
 &kp TAB     &kp A      &kp S      &kp D       &kp F      &kp G     &kp LEFT    &kp H      &kp J      &kp K      &kp L      &kp SEMI    &kp SQT
 &mo 4       &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &kp LALT
-&kp C_MUTE  &kp LCTRL  &sk LSHFT  &kp LGUI    &kp SPACE  &mo 1     &kp ENTER   &kp ENTER  &kp BSPC   &cmd_han LGUI F18 &sk RSHFT  &kp LCTRL
+&kp C_MUTE  &kp LCTRL  &sk LSHFT  &cmd_sft LGUI LSHFT &kp SPACE &mo 1 &kp ENTER &kp ENTER &kp BSPC &ctl_han LCTRL F18 &sk RSHFT &kp LCTRL
             >;
             // Layer 0 롤러: 마우스 스크롤 (기본) — 볼륨은 SYSTEM 홀드로 이동
             sensor-bindings = <&scroll_encoder>;

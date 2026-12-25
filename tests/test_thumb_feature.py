@@ -200,7 +200,9 @@ def _is_han(world: World) -> None:
     assert world.binding is not None
     hold, tap, _ = _hold_tap(world)
     assert tap.behavior == "kp" and tap.params[0] == "F18", f"짧게 = {tap}"
-    assert hold.behavior == "kp" and key_name(hold.params[0]) == "Cmd", f"길게 = {hold}"
+    assert (
+        hold.behavior == "kp" and key_name(hold.params[0]) == "Ctrl"
+    ), f"길게 = {hold}"
 
 
 @then(parsers.re(r'누르는 동안 "(?P<layer>[A-Z]+)" 레이어가 켜진다$'))
@@ -240,6 +242,13 @@ def _tap_preferred(world: World) -> None:
     assert world.binding is not None
     _, _, props = _hold_tap(world)
     assert props.get("flavor") == '"tap-preferred"', props.get("flavor")
+
+
+@then("누른 채 다른 키를 눌렀다 떼면 길게로 친다")
+def _balanced(world: World) -> None:
+    assert world.binding is not None
+    _, _, props = _hold_tap(world)
+    assert props.get("flavor") == '"balanced"', props.get("flavor")
 
 
 @then("기본 레이어의 키가 그대로 나간다")
