@@ -94,7 +94,7 @@ layers:
   - {t: '=', s: +}
   - $$mdi:apple-keyboard-caps$$
   - '~'
-  - {t: '$$mdi:transfer$$', type: trans}
+  - F19
   - {t: Gui+-, s: Gui+_}
   - {t: Gui+=, s: Gui++}
   - '&mkp MB5'
