@@ -3,7 +3,7 @@
 > 상태: **확정**
 
 SYMBOL(왼엄지 맨 안쪽을 누르는 동안 · THB-05)은 타자 칠 때 손을 떼지 않고 쓰는 도구 — 방향 · 페이지 이동 · 마우스 · 기호 · 슬롯 전환이다.
-자리는 `KEY` 장처럼 QWERTY 글자로 부른다. 엄지 줄(오른엄지 Delete · Option · WIN · SYSTEM, 왼엄지 투명)은 `THB` 장이 정한다.
+자리는 `KEY` 장처럼 QWERTY 글자로 부른다. 엄지 줄(오른엄지 SYSTEM · Shift · WIN · Delete · Shift+Enter, 왼엄지 투명)은 `THB` 장이 정한다.
 
 근거 문서:
 - 07-02 · 07-12 claude-hub `memory/life/reference_eyelash_sofle.md` — vim HJKL · Home/End · 마우스(조이스틱 · W/E/R) · CapsLock · D/F 축소/확대
@@ -44,7 +44,7 @@ SYMBOL(왼엄지 맨 안쪽을 누르는 동안 · THB-05)은 타자 칠 때 손
 
 ## 이 장에서 다루지 않는 것
 
-- SYMBOL 위 엄지 줄 — `THB` 장(THB-18 ~ THB-22 · THB-25).
+- SYMBOL 위 엄지 줄 — `THB` 장(THB-19 ~ THB-22 · THB-28 · THB-29).
 - 커서 속도 · 가속, 슬롯을 바꿀 때 연결을 끊는 동작의 내용 — `CFG` 장.
 
 ## 시나리오 (`features/symbol.feature`)

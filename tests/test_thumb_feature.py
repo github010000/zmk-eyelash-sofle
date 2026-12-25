@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from tools.keymap import KEYMAP, Binding, Keymap, key_name
+from tools.keymap import KEYMAP, Binding, Keymap, describe, key_name
 
 ROOT = Path(__file__).parent.parent
 scenarios(str(ROOT / "features/thumb.feature"))
@@ -21,6 +21,7 @@ BASE, SYMBOL = "QWERTY", "SYMBOL"
 NTH = {"첫째": 1, "둘째": 2, "셋째": 3, "넷째": 4, "다섯째": 5}
 LAYER_BEHAVIORS = {"mo", "tog", "to", "lt", "sl"}
 EMPTY = {"none", "trans"}  # 아무것도 하지 않는 자리
+SENDS = {"kp", "sk"}  # 키 하나를 보내는 동작(sk = 원샷 · 보내는 키는 kp 와 같다)
 
 
 @dataclass
@@ -35,7 +36,7 @@ class World:
     def sent(self) -> str | None:
         """나간 키 코드. 키를 보내지 않는 바인딩(레이어 등)이면 None."""
         assert self.binding is not None
-        return self.binding.params[0] if self.binding.behavior == "kp" else None
+        return self.binding.params[0] if self.binding.behavior in SENDS else None
 
     def layer_number(self, name: str) -> str:
         return str(self.keymap.order.index(name))
@@ -146,6 +147,54 @@ def _not_sends_exactly(world: World, code: str) -> None:
     assert world.sent() != code, f"{world.binding} — {code} 가 나감"
 
 
+@then(parsers.re(r'조합 "(?P<combo>[^"]+)" (?:이|가) 나간다$'))
+def _sends_combo(world: World, combo: str) -> None:
+    assert world.binding is not None
+    assert describe(world.binding) == combo, f"{world.binding} — {combo} 아님"
+
+
+@then(parsers.re(r'조합 "(?P<combo>[^"]+)" (?:은|는) 나가지 않는다$'))
+def _not_sends_combo(world: World, combo: str) -> None:
+    b = _filled(world)
+    assert describe(b) != combo, f"{b} — {combo} 가 나감"
+
+
+@then("그 자리는 원샷이다")
+def _is_sticky(world: World) -> None:
+    assert world.binding is not None
+    assert world.binding.behavior == "sk", f"{world.binding} — 원샷(&sk) 아님"
+
+
+@then("그 자리는 원샷이 아니다")
+def _not_sticky(world: World) -> None:
+    b = _filled(world)
+    assert b.behavior != "sk", f"{b} — 원샷(&sk)"
+
+
+def _sticky_props(world: World) -> dict[str, str]:
+    """원샷 Shift 자리의 동작 설정(키맵의 `&sk { … };`). 그 자리가 원샷이 아니면 실패."""
+    _is_sticky(world)
+    return world.keymap.overrides.get("sk", {})
+
+
+@then("원샷은 다음 키를 누르자마자 풀린다")
+def _quick_release(world: World) -> None:
+    props = _sticky_props(world)
+    assert "quick-release" in props, f"&sk 설정 {props} — quick-release 없음"
+
+
+@then(parsers.re(r"원샷이 저절로 풀리는 시간은 (?P<ms>\d+)ms 다$"))
+def _release_after(world: World, ms: str) -> None:
+    props = _sticky_props(world)
+    assert props.get("release-after-ms") == f"<{ms}>", props.get("release-after-ms")
+
+
+@then("원샷은 수정자를 눌러도 남는다")
+def _ignore_mods(world: World) -> None:
+    props = _sticky_props(world)
+    assert "ignore-modifiers" in props, f"&sk 설정 {props} — ignore-modifiers 없음"
+
+
 @then("그 자리는 한/영 키다")
 def _is_han(world: World) -> None:
     assert world.binding is not None
@@ -207,6 +256,6 @@ def _same_both(world: World) -> None:
     assert world.pair is not None
     left, right = world.pair
     names = [
-        key_name(b.params[0]) if b.behavior == "kp" else None for b in (left, right)
+        key_name(b.params[0]) if b.behavior in SENDS else None for b in (left, right)
     ]
     assert names[0] is not None and names[0] == names[1], f"왼 {left} · 오른 {right}"

@@ -30,6 +30,16 @@
     delay-ms = <0>;
 };
 
+// 원샷 Shift(12-25 #9 · THB-30 ~ 33): 엄지 Shift 를 톡 치고 떼면 다음 한 키에만 Shift(쌍자음 ㄲ = Shift 톡 → R).
+//   누른 채 다른 키를 누르면 평범한 Shift(ZMK 기본). Esc 로 취소하는 기능은 없다 — 1초 뒤 저절로 풀린다.
+//   quick-release: 다음 키를 누르자마자 풀림(굴려 친 둘째 글자에 Shift 가 새지 않게)
+//   ignore-modifiers: Cmd · Ctrl 등을 눌러도 풀리지 않고 다음 글자에 함께 걸림(ZMK 기본값 · 적어 둠)
+&sk {
+    release-after-ms = <1000>;
+    quick-release;
+    ignore-modifiers;
+};
+
 / {
     // 롤러(인코더) 동작 정의: 마우스 세로 스크롤
     scroll_encoder: scroll_encoder {
@@ -111,15 +121,15 @@
         compatible = "zmk,keymap";
 
         // Layer 0: QWERTY 메인 배열 (중앙 컬럼 ↑↓←→ = 오른쪽 조이스틱)
-        //   엄지 줄(12-23 대장 · 같은 날 몇 차례 고쳐 정착 · 12-24 #8 왼④ ENTER ↔ 오른 BSPC): 바깥 두 칸은 양손 일치 Ctrl · Shift
-        //   왼엄지(바깥→안): ① Ctrl · ② Shift · ③ Cmd · ④ BSPC(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞)
-        //   오른엄지(조이스틱에서 바깥으로): ENTER · SPACE · 한/영(탭)/Cmd(홀드) · Shift · Ctrl
-        //   SYMBOL 누른 채 오른엄지: 맨 안쪽(ENTER 자리)→DEL · SPACE→Opt · 한/영→WIN 레이어 · Ctrl→SYSTEM 레이어
-        //     (짝은 키를 따라 옮김 — 단 DEL 은 오른엄지 맨 안쪽에 남김: BSPC 를 따라 왼④로 가면 SYMBOL(왼⑤)과 같은 엄지라 못 누름 · #8)
+        //   엄지 줄(12-25 #9 — 외울 문장): 왼엄지는 띄우기(Space) · 오른엄지는 끝내기 · 지우기(Enter · BSPC · 한/영) ·
+        //     SYMBOL 을 누르면 같은 자리에서 같은 계열의 변형 · 수정자는 바깥 그대로(양손 일치 Ctrl · 원샷 Shift)
+        //   왼엄지(바깥→안): ① Ctrl · ② Shift(원샷) · ③ Cmd · ④ SPACE(엄지 쉼 자리) · ⑤ SYMBOL(맨 앞)
+        //   오른엄지(조이스틱에서 바깥으로): ENTER · BSPC · 한/영(탭)/Cmd(홀드) · Shift(원샷) · Ctrl
+        //   SYMBOL 누른 채 오른엄지: ENTER 자리→Shift+Enter · BSPC 자리→DEL · 한/영→WIN 레이어 · Shift 그대로 · Ctrl→SYSTEM 레이어
         //   SYMBOL+Z/X/C = 슬롯 mbp15/imac27/mbp13(12-21 윈도우 → mbp13) · SYMBOL+N/M = 단어 단위 ←/→ (RGB 는 SYSTEM 오른손 윗줄로)
         //   A 왼쪽 = Tab(12-21 · Q 왼쪽 Tab 도 그대로 둠 · Ctrl 은 엄지에) · 왼쪽 새끼(맨 아래 바깥) = NAV 레이어 홀드(12-21 밤 · 옛 예비 Shift)
         //   오른쪽 새끼(맨 아래 바깥) = Alt/Opt(12-22 · 옛 예비 Shift — LALT 로 보냄, 리눅스 RALT 는 AltGr 로 잡힐 수 있어서) · 맨 위 오른쪽 = ` (~ 는 Shift+` 또는 SYMBOL+A)
-        //   앞으로 지우기(DEL) = SYMBOL(왼엄지⑤) + 오른엄지 맨 안쪽(조이스틱 옆)
+        //   앞으로 지우기(DEL) = SYMBOL(왼엄지⑤) + BSPC 자리(오른엄지 넷째) · Opt 는 오른쪽 새끼에만(SYMBOL 짝에서 빠짐)
         layer0 {
             display-name = "QWERTY";
             bindings = <
@@ -127,7 +137,7 @@
 &kp TAB     &kp Q      &kp W      &kp E       &kp R      &kp T     &kp DOWN    &kp Y      &kp U      &kp I      &kp O      &kp P       &kp BSLH
 &kp TAB     &kp A      &kp S      &kp D       &kp F      &kp G     &kp LEFT    &kp H      &kp J      &kp K      &kp L      &kp SEMI    &kp SQT
 &mo 4       &kp Z      &kp X      &kp C       &kp V      &kp B     &kp RIGHT   &kp N      &kp M      &kp COMMA  &kp DOT    &kp FSLH    &kp LALT
-&kp C_MUTE  &kp LCTRL  &kp LSHFT  &kp LGUI    &kp BSPC   &mo 1     &kp ENTER   &kp ENTER  &kp SPACE  &cmd_han LGUI F18 &kp RSHFT  &kp LCTRL
+&kp C_MUTE  &kp LCTRL  &sk LSHFT  &kp LGUI    &kp SPACE  &mo 1     &kp ENTER   &kp ENTER  &kp BSPC   &cmd_han LGUI F18 &sk RSHFT  &kp LCTRL
             >;
             // Layer 0 롤러: 마우스 스크롤 (기본) — 볼륨은 SYSTEM 홀드로 이동
             sensor-bindings = <&scroll_encoder>;
@@ -141,7 +151,7 @@
 &trans      &kp GRAVE  &mkp LCLK  &mkp MCLK   &mkp RCLK  &mkp MB4  &mmv MOVE_DOWN  &kp HOME   &kp PG_DN  &kp PG_UP  &kp END    &kp MINUS   &kp EQUAL
 &kp CAPS    &kp TILDE  &trans     &kp LG(MINUS) &kp LG(EQUAL) &mkp MB5  &mmv MOVE_LEFT  &kp LEFT   &kp DOWN   &kp UP     &kp RIGHT  &kp LBKT    &kp RBKT
 &trans      &bt BT_SEL 0 &bt_away 1 &bt_away 2 &rgb_ug RGB_EFR &rgb_ug RGB_SPI &mmv MOVE_RIGHT &kp LA(LEFT) &kp LA(RIGHT) &kp INSERT &kp F11 &kp F12 &trans
-&kp C_MUTE  &trans     &trans     &trans      &trans     &trans    &mkp LCLK       &kp DEL    &kp LALT   &mo 3      &trans     &mo 2
+&kp C_MUTE  &trans     &trans     &trans      &trans     &trans    &mkp LCLK       &kp LS(ENTER) &kp DEL &mo 3      &trans     &mo 2
             >;
             // Layer 1 롤러: 화면 밝기(12-21) — 볼륨(SYSTEM 롤러)과 같은 방향. F15=밝게 · F14=어둡게
             //   macOS 는 F14/F15 를 밝기로 받음 · imac27 은 GNOME 단축키 XF86Launch6/5 → /usr/local/bin/imac-bright

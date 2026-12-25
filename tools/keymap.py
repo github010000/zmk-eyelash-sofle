@@ -32,6 +32,7 @@ _NODE = re.compile(r"(\w+)\s*:\s*\w+\s*\{(.*?)\};", re.DOTALL)
 _PROP = re.compile(r"([\w-]+)\s*=\s*(.*?);", re.DOTALL)
 _OVERRIDE = re.compile(r"^&(\w+)\s*\{(.*?)\};", re.DOTALL | re.MULTILINE)
 _DEFINE = re.compile(r"^#define\s+(\w+)\s+(\S+)", re.MULTILINE)
+_FLAG = re.compile(r"(?:^|(?<=[;{]))\s*([\w-]+)\s*(?=;)")  # 값 없는 속성
 
 
 @dataclass(frozen=True)
@@ -79,9 +80,10 @@ class Keymap:
         keymap.combos = _combos(text)
         keymap.defines = dict(_DEFINE.findall(text))
         for label, body in _OVERRIDE.findall(text):
-            keymap.overrides[label] = {
-                k: " ".join(v.split()) for k, v in _PROP.findall(body)
-            }
+            props = {k: " ".join(v.split()) for k, v in _PROP.findall(body)}
+            # 값 없는 속성(`quick-release;`)은 빈 값으로 — 있느냐 없느냐만 본다
+            props |= {f: "" for f in _FLAG.findall(body)}
+            keymap.overrides[label] = props
         for label, body in _NODE.findall(text):
             props = {k: " ".join(v.split()) for k, v in _PROP.findall(body)}
             if "compatible" in props:
