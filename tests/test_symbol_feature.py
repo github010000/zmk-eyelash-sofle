@@ -103,6 +103,15 @@ def _two_ways(world: World, one: str, other: str) -> None:
     assert [describe(b) for b in world.rolled] == [one, other], f"{world.rolled}"
 
 
+@then("기본 레이어와 같은 동작이 나가지 않는다")
+def _not_base(world: World) -> None:
+    assert world.spot is not None and world.binding is not None
+    base = world.keymap.at(BASE, *SPOTS[world.spot])
+    assert (
+        world.binding.behavior not in EMPTY and world.binding != base
+    ), f"{world.binding} — 기본 레이어와 같다"
+
+
 @then("기본 레이어와 같은 동작이 나간다")
 def _base(world: World) -> None:
     assert world.spot is not None and world.binding is not None

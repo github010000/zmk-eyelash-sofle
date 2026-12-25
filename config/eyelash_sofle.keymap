@@ -155,13 +155,13 @@
             sensor-bindings = <&scroll_encoder>;
         };
 
-        // Layer 1: Symbol & Mouse (개발용 기호 배치) — D/F = 축소/확대(⌘-/⌘=)
+        // Layer 1: Symbol & Mouse (개발용 기호 배치) — D/F = 축소/확대(⌘-/⌘=) · S = F19(마지막 단어 한/영 고치기 · home-infra #3)
         layer1 {
             display-name = "SYMBOL";
             bindings = <
 &kp F12     &kp F1     &kp F2     &kp F3      &kp F4     &kp F5    &mmv MOVE_UP    &kp F6     &kp F7     &kp F8     &kp F9     &kp F10     &trans
 &trans      &kp GRAVE  &mkp LCLK  &mkp MCLK   &mkp RCLK  &mkp MB4  &mmv MOVE_DOWN  &kp HOME   &kp PG_DN  &kp PG_UP  &kp END    &kp MINUS   &kp EQUAL
-&kp CAPS    &kp TILDE  &trans     &kp LG(MINUS) &kp LG(EQUAL) &mkp MB5  &mmv MOVE_LEFT  &kp LEFT   &kp DOWN   &kp UP     &kp RIGHT  &kp LBKT    &kp RBKT
+&kp CAPS    &kp TILDE  &kp F19    &kp LG(MINUS) &kp LG(EQUAL) &mkp MB5  &mmv MOVE_LEFT  &kp LEFT   &kp DOWN   &kp UP     &kp RIGHT  &kp LBKT    &kp RBKT
 &trans      &bt BT_SEL 0 &bt_away 1 &bt_away 2 &rgb_ug RGB_EFR &rgb_ug RGB_SPI &mmv MOVE_RIGHT &kp LA(LEFT) &kp LA(RIGHT) &kp INSERT &kp F11 &kp F12 &trans
 &kp C_MUTE  &trans     &trans     &trans      &trans     &trans    &mkp LCLK       &kp LS(ENTER) &kp DEL &mo 3      &trans     &mo 2
             >;
