@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12-27 zmk-eyelash-sofle 세션 — 짝 검사 새 판 적용</title>
+<style>
+:root{
+  --ink:#16181d; --muted:#666e7a; --line:#dfe3ea; --accent:#1F3864;
+  --soft:#f5f7fb; --bad:#b3261e; --badbg:#fff5f4; --ok:#0d7a3e;
+  --warn:#9a6700; --warnbg:#fffaeb; --mark:#ffe9a8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:0 20px 120px; color:var(--ink); background:#fbfcfd;
+  font-family:"Apple SD Gothic Neo","Malgun Gothic",Pretendard,-apple-system,sans-serif;
+  font-size:16px; line-height:1.78; letter-spacing:-.011em;
+  -webkit-text-size-adjust:100%;
+}
+main{max-width:840px; margin:0 auto; background:#fff; padding:38px 46px 64px;
+     border:1px solid var(--line); border-top:none;
+     box-shadow:0 1px 3px rgba(20,30,60,.05)}
+
+/* ── 표제 ───────────────────────────── */
+h1{font-size:27px; line-height:1.3; margin:0 0 18px; letter-spacing:-.03em;
+   padding-bottom:14px; border-bottom:3px solid var(--accent)}
+h2{font-size:19px; margin:44px 0 14px; padding:9px 14px; color:#fff;
+   background:var(--accent); border-radius:4px; letter-spacing:-.02em}
+h3{font-size:17px; margin:30px 0 10px; color:var(--accent); letter-spacing:-.02em;
+   border-left:4px solid var(--accent); padding-left:11px}
+h1+blockquote{margin-top:0}
+
+p{margin:0 0 11px}
+strong{font-weight:800; color:#0d1220}
+hr{border:none; border-top:1px solid var(--line); margin:34px 0}
+code{background:var(--soft); padding:1px 5px; border-radius:3px;
+     font-size:.88em; font-family:"SF Mono",Menlo,monospace}
+
+/* ── 인용구 = 답변 카드 / 설명 ───────── */
+blockquote{
+  margin:14px 0; padding:15px 20px; background:var(--soft);
+  border-left:4px solid var(--accent); border-radius:0 5px 5px 0;
+}
+blockquote p{margin:0 0 9px} blockquote p:last-child{margin:0}
+blockquote blockquote{background:#fff; border-left-color:#b9c2d4}
+
+/* ── 목록 ───────────────────────────── */
+ul,ol{margin:0 0 13px; padding-left:23px}
+li{margin-bottom:6px}
+li::marker{color:var(--accent)}
+
+/* ── 표 ─────────────────────────────── */
+.tw{overflow-x:auto; margin:14px 0 18px}
+table{border-collapse:collapse; width:100%; font-size:15px}
+th,td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top}
+th{background:var(--soft); font-weight:800; color:#2b3a52; white-space:nowrap}
+tbody tr:nth-child(even){background:#fafbfd}
+
+/* ── 코드블록 ───────────────────────── */
+pre{background:#1c2331; color:#e7ecf5; padding:16px 20px; border-radius:6px;
+    overflow-x:auto; font-size:13.5px; line-height:1.65; margin:14px 0 18px}
+pre code{background:none; color:inherit; padding:0; font-size:inherit}
+
+/* ── 금지 항목 ⛔ ────────────────────── */
+p.stop,li.stop{background:var(--badbg); border-left:4px solid var(--bad);
+  padding:9px 14px; margin:9px 0; border-radius:0 4px 4px 0; font-size:15px}
+p.stop strong,li.stop strong{color:var(--bad)}
+ul.stoplist{list-style:none; padding-left:0}
+
+/* ── 경고 ⚠️ ─────────────────────────── */
+p.warn,li.warn{background:var(--warnbg); border-left:4px solid var(--warn);
+  padding:11px 15px; margin:12px 0; border-radius:0 4px 4px 0}
+p.warn strong,li.warn strong{color:#7a5200}
+
+/* ── 체크박스 ───────────────────────── */
+ul.checks{list-style:none; padding-left:2px}
+ul.checks li{display:flex; gap:11px; align-items:flex-start; margin-bottom:9px;
+  padding:7px 11px; border:1px solid var(--line); border-radius:5px; background:#fff}
+ul.checks li:hover{background:var(--soft)}
+ul.checks input{margin:6px 0 0; width:17px; height:17px; flex:none; accent-color:var(--accent)}
+ul.checks input:checked + span{color:var(--muted)}
+ul.checks li.done{border-color:#bcdcc8; background:#f4fbf6}
+ul.checks li.done span{color:var(--muted)}
+ul.checks li.done strong{color:var(--ok)}
+
+/* 인용구 안의 코드 = 타임코드 배지 */
+blockquote code{background:var(--accent); color:#fff; font-weight:700;
+  padding:1px 7px; border-radius:4px; font-size:12.5px; letter-spacing:0}
+
+/* ── 소제목 배지 (`60초`) ───────────── */
+h3 code{background:var(--accent); color:#fff; font-weight:700; padding:2px 9px;
+  border-radius:11px; font-size:13px; letter-spacing:0}
+
+/* ── 다크모드 ───────────────────────── */
+@media (prefers-color-scheme:dark){
+  :root{--ink:#e8ebf0; --muted:#9aa3b2; --line:#333a48; --accent:#7d9fd8;
+        --soft:#232936; --badbg:#3a1f1e; --warnbg:#332b16; --bad:#ff8a80; --warn:#ffcc66}
+  body{background:#14171e}
+  main{background:#1a1e27; border-color:var(--line)}
+  h1{color:#fff} h2{background:#2b4270; color:#fff}
+  strong{color:#fff}
+  th{background:#252c3a; color:#c3cee4}
+  code{background:#2b3243; color:#dbe4f5}
+  tbody tr:nth-child(even){background:#1e2330}
+  ul.checks li{background:#1e232e; border-color:var(--line)}
+  ul.checks li:hover{background:var(--soft)}
+  ul.checks li.done{background:#1b2a20; border-color:#2f5540}
+  blockquote code{background:#3a4a6b; color:#dce6f7}
+  blockquote blockquote{background:#1e232e; border-left-color:#3f4859}
+}
+
+/* ── 인쇄 ───────────────────────────── */
+@media print{
+  @page{size:A4; margin:14mm}
+  body{background:#fff; font-size:10.5pt; padding:0}
+  main{max-width:none; border:none; box-shadow:none; padding:0}
+  h2{-webkit-print-color-adjust:exact; print-color-adjust:exact; page-break-after:avoid}
+  h3{page-break-after:avoid}
+  table,blockquote,pre,ul.checks li{page-break-inside:avoid}
+  ul.checks input{-webkit-appearance:none; appearance:none;
+    border:1.4px solid #666; border-radius:3px; width:13px; height:13px}
+}
+@media (max-width:640px){
+  body{padding:0 0 80px; font-size:15px}
+  main{padding:24px 18px 40px; border-left:none; border-right:none}
+  h1{font-size:22px} h2{font-size:17px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>12-27 zmk-eyelash-sofle 세션 — 짝 검사 새 판 적용</h1>
+<blockquote>
+<p><strong>결론.</strong> 됐다. 명세와 시나리오의 짝을 보는 검사기를 새 판으로 바꾸고 push 했다(<code>34821d0</code>). 시험은 354건 모두 통과했고 GitHub 펌웨어 빌드도 성공했다. 막힌 것은 없다.</p>
+<p>그 밖에: 키맵 · 설정값 · 명세 · 시나리오는 바꾸지 않았고, 키보드에 굽지 않았다.</p>
+</blockquote>
+
+<h2>1. 짝 검사 새 판 적용</h2>
+<p><strong>무엇이 문제였나.</strong> 이 저장소의 <code>tools/spectrace.py</code>는 명세의 규칙마다 시나리오가 있고 그 시나리오를 부르는 시험이 있는지 대조하는 검사기다. 원본은 spec-driven 스킬의 kit 폴더에 있고 저장소마다 사본을 둔다. 허브가 12-26 에 여러 세션의 답을 모아 찾은 문제 가운데 두 가지가 이 사본에도 있었다.</p>
+<ul>
+<li><strong>주석 처리한 호출을 센다.</strong> 시험 파일에서 <code>scenarios("…")</code> 줄을 주석으로 막아도 검사기는 부르는 시험이 있다고 보았다. 시험이 돌지 않는데 짝이 맞는다고 나올 수 있었다.</li>
+<li><strong>커밋 전 검사가 git 의 위치 변수를 물려받는다.</strong> 커밋할 때 git 은 <code>GIT_INDEX_FILE</code> 같은 변수를 훅에 넘긴다. 이것이 남아 있으면 시험 안에서 부르는 git 이 임시 저장소 대신 이 저장소를 볼 수 있다.</li>
+</ul>
+<p>대장이 고칠 계획을 승인했고 허브가 원본을 고친 뒤(dotfiles <code>a6817ea</code>) 이 세션에 적용을 맡겼다.</p>
+
+<h3>일어난 순서</h3>
+<ul>
+<li><strong>적용 전</strong> — 원격이 커밋 하나 앞서 있어 받아 왔다(<code>c26532c</code>, 키맵 그림을 다시 그린 자동 커밋). 그 상태에서 시험 353건이 통과했고 짝 검사는 어긋난 곳 0건이었다.</li>
+<li><strong>검사기</strong> — <code>tools/spectrace.py</code>를 원본으로 바꿨다. 바뀐 내용은 줄 전체가 주석인 줄을 지운 뒤 호출을 세는 것 하나다.</li>
+<li><strong>검사기의 시험</strong> — <code>tests/test_spectrace.py</code>는 「이 저장소의 것」 표시 줄 앞까지만 바꾸고 그 뒤는 두었다. 주석 처리한 호출을 세지 않는지 보는 시험이 1건 늘었다.</li>
+<li><strong>커밋 전 검사</strong> — <code>scripts/pre-commit</code>은 덮어쓰지 않고 두 덩어리만 넣었다. 커밋에 빠진 파일을 알리는 부분이 먼저, 위치 변수를 지우는 부분이 나중이다. 변수를 먼저 지우면 「git commit -- 파일」로 커밋할 때 이 커밋에 무엇이 담겼는지 볼 수 없다. 넣고 나니 원본과 바이트까지 같았다.</li>
+<li><strong>22:37</strong> — 「git commit -- 파일」로 커밋했다. 커밋 전 검사가 실제로 돌아 354건이 통과했고, 그 뒤 push 했다.</li>
+<li><strong>빌드</strong> — GitHub 빌드(run 52116776613)에서 왼쪽 · 오른쪽 · settings_reset 이 모두 성공했다.</li>
+</ul>
+
+<h3>굽지 않은 까닭</h3>
+<p>바뀐 세 파일은 검사 도구와 그 시험이고 펌웨어에 들어가는 키맵과 설정은 그대로다. 이번 빌드는 <code>keymap-drawer/</code> 밖의 파일이 바뀌면 도는 설정 때문에 따라 돈 것이다.</p>
+
+<h3>남은 것</h3>
+<ul>
+<li>⬜ 「커밋에 없는 파일」 알림이 뜨는 모습은 이 저장소에서 보지 않았다. 이번 커밋에는 빠진 파일이 없었다. 커밋 안 된 svg · png 는 알림이 보는 종류(py · feature · 명세 md)가 아니라서 나오지 않는다.</li>
+<li><code>keymap-drawer/</code>의 커밋 안 된 svg 와 png 두 개는 이 세션 전부터 있던 것이라 그대로 두었다.</li>
+<li>이 문서의 커밋은 로컬에만 있다. push 하면 펌웨어 빌드가 한 번 더 돌므로 다음에 키맵을 고쳐 push 할 때 함께 올리면 된다.</li>
+</ul>
+
+<h2>대장 결정 대기</h2>
+<p>없음.</p>
+</main>
+</body>
+</html>
