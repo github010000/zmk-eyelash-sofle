@@ -257,6 +257,14 @@ def test_검사기_자신의_시험_파일은_부르기로_세지_않는다(repo
     assert any("부르는 시험이 없음" in p for p in repo(link=False))
 
 
+def test_주석_처리한_부르기는_이은_것이_아니다(repo, tmp_path: Path) -> None:
+    (tmp_path / "tests").mkdir(exist_ok=True)
+    (tmp_path / "tests" / "test_z.py").write_text(
+        'from pytest_bdd import scenarios\n\n    # scenarios("../features/a.feature")\n'
+    )
+    assert any("부르는 시험이 없음" in p for p in repo(link=False))
+
+
 # ── 이 저장소의 것 ──
 def test_이_리포의_명세와_시나리오가_짝이_맞는다() -> None:
     assert check(ROOT / "docs/spec", ROOT / "features") == []

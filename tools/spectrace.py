@@ -301,6 +301,8 @@ def rewrite(spec_dir: Path, feature_dir: Path) -> list[str]:
 
 # pytest-bdd 시험 파일에서 scenarios("…") · scenario("…") 의 첫 문자열. str(ROOT / "x") 꼴도 받는다
 CALL = re.compile(r"""\bscenarios?\(\s*(?:str\()?[^"'\n]*?["']([^"']+)["']""")
+# 줄 전체가 주석인 줄 — 주석 처리한 scenarios(…) 를 부른 것으로 세지 않는다
+COMMENT = re.compile(r"^[ \t]*#.*$", re.MULTILINE)
 SKIP_DIRS = {"node_modules", "site-packages", "__pycache__", "venv"}
 SELF = {
     "spectrace.py",
@@ -319,7 +321,7 @@ def _calls(root: Path) -> list[str]:
             continue
         text = path.read_text(errors="ignore")
         if "pytest_bdd" in text:
-            found += CALL.findall(text)
+            found += CALL.findall(COMMENT.sub("", text))
     return found
 
 
