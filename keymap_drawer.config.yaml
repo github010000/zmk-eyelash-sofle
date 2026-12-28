@@ -119,6 +119,22 @@ parse_config:
   raw_binding_map:
     # 12-25 #9 SYMBOL+Enter 자리 — 「Sft+아이콘」 꼴은 글자가 그림에서 빠져 Enter 로만 보였다
     "&kp LS(ENTER)": "Shift+Enter"
+    # 12-28 한글 이름 — 신호 이름(F16 등)으로는 무슨 키인지 알 수 없었다. 띄어쓰기에서 줄이 바뀐다
+    "&kp F16": "화면 캡처"
+    "&kp F19": "한영 고침"
+    "&kp INSERT": "키 그림"
+    "&ctl_han LCTRL F18":
+      tap: "한/영"
+      hold: $$mdi:apple-keyboard-control$$
+    "&bt_away 1": "imac27"
+    "&bt_away 2": "mbp13"
+    "&kp LG(MINUS)": "축소"
+    "&kp LG(EQUAL)": "확대"
+    # LG(D) 는 WIN 레이어에도 있다(맥 kitty 에서는 같은 일) — 이 표는 레이어를 가리지 못한다
+    "&kp LG(D)": "칸 오른쪽"
+    "&kp LG(LS(D))": "칸 아래"
+    "&kp LG(LS(W))": "칸 닫기"
+    "&kp LG(LS(S))": "캡처 imac"
     # Layers
     "&ltq 1 BACKSPACE":
       tap:  $$mdi:backspace$$
@@ -218,10 +234,7 @@ parse_config:
       shifted: $$mdi:backspace-reverse-outline$$
 
     # Bluetooth
-    "&bt BT_SEL 0":
-      shifted: $$mdi:bluetooth-connect$$
-      tap: ""
-      hold: 1
+    "&bt BT_SEL 0": "mbp15"
     "&bt BT_SEL 1":
       shifted: $$mdi:bluetooth-connect$$
       tap: ""
