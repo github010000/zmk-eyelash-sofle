@@ -110,7 +110,7 @@ layers:
   - '&bt_away 1'
   - '&bt_away 2'
   - RGB EFR
-  - RGB SPI
+  - F16
   - {t: '$$mdi:menu-right$$', s: '$$mdi:mouse$$'}
   - Alt+$$mdi:arrow-left-bold$$
   - Alt+$$mdi:arrow-right-bold$$
