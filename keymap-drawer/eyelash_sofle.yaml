@@ -62,7 +62,7 @@ layers:
   - {t: '$$mdi:keyboard-return$$', type: enter}
   - {t: '$$mdi:keyboard-return$$', type: enter}
   - {t: '$$mdi:backspace$$', type: backspace}
-  - {t: F18, h: '$$mdi:apple-keyboard-control$$'}
+  - {t: 한/영, h: '$$mdi:apple-keyboard-control$$'}
   - {t: '$$mdi:apple-keyboard-shift$$', h: '$$mdi:gesture-tap-hold$$'}
   - $$mdi:apple-keyboard-control$$
   SYMBOL:
@@ -94,9 +94,9 @@ layers:
   - {t: '=', s: +}
   - $$mdi:apple-keyboard-caps$$
   - '~'
-  - F19
-  - {t: Gui+-, s: Gui+_}
-  - {t: Gui+=, s: Gui++}
+  - 한영 고침
+  - 축소
+  - 확대
   - '&mkp MB5'
   - {t: '$$mdi:menu-left$$', s: '$$mdi:mouse$$'}
   - $$mdi:arrow-left-bold$$
@@ -106,15 +106,15 @@ layers:
   - {t: '[', s: '{'}
   - {t: ']', s: '}'}
   - {t: '$$mdi:transfer$$', type: trans}
-  - {h: '1', s: '$$mdi:bluetooth-connect$$'}
-  - '&bt_away 1'
-  - '&bt_away 2'
+  - mbp15
+  - imac27
+  - mbp13
   - RGB EFR
-  - F16
+  - 화면 캡처
   - {t: '$$mdi:menu-right$$', s: '$$mdi:mouse$$'}
   - Alt+$$mdi:arrow-left-bold$$
   - Alt+$$mdi:arrow-right-bold$$
-  - Ins
+  - 키 그림
   - F11
   - F12
   - {t: '$$mdi:transfer$$', type: trans}
@@ -132,9 +132,9 @@ layers:
   - SYSTEM
   SYSTEM:
   - '~'
-  - {h: '1', s: '$$mdi:bluetooth-connect$$'}
-  - '&bt_away 1'
-  - '&bt_away 2'
+  - mbp15
+  - imac27
+  - mbp13
   - '&bt_away 3'
   - '&bt_away 4'
   - {t: '$$mdi:menu-up$$', s: '$$mdi:mouse$$'}
@@ -160,9 +160,9 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - '~'
   - OUT BLE
-  - {t: D, h: '$$mdi:apple-keyboard-command$$'}
-  - Gui+Sft+D
-  - Gui+Sft+W
+  - 칸 오른쪽
+  - 칸 아래
+  - 칸 닫기
   - {t: '$$mdi:menu-left$$', s: '$$mdi:mouse$$'}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -224,8 +224,8 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - Alt+$$mdi:keyboard-tab$$
-  - Gui+Sft+S
-  - {t: D, h: '$$mdi:apple-keyboard-command$$'}
+  - 캡처 imac
+  - 칸 오른쪽
   - Gui+E
   - Ctl+Gui+F4
   - {t: '$$mdi:transfer$$', type: trans}
